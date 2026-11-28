@@ -377,12 +377,154 @@ export function formatFileSize(bytes?: number | null): string {
   return `${mb.toFixed(2)} MB`;
 }
 
+export interface StaticCertificateAssetMeta extends ServerCertificateStatusItem {
+  pdfUrl: string;
+}
+
+/**
+ * Verified static public certificate assets bundled inside `public/assets/certificates/`
+ * and `public/certificates/` so they are always included in `vite build` (`dist/`) for Vercel.
+ */
+export const STATIC_CERTIFICATE_ASSETS: Record<string, StaticCertificateAssetMeta> = {
+  'qual-vtct-level-3': {
+    available: true,
+    fileName:
+      '1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+    originalFileName:
+      'VTCT Level 3 Diploma in Beauty Therapy Studies_page-0001.jpg',
+    downloadUrl:
+      '/assets/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+    pdfUrl: '/certificates/VTCT-Level-3-Diploma-in-Beauty-Therapy-Studies.pdf',
+    storagePath:
+      'certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+    mimeType: 'image/jpeg',
+    documentType: 'image',
+    fileSize: 92490,
+  },
+  'qual-house-botulinum-toxin': {
+    available: true,
+    fileName: 'WhatsApp_Image_2026-11-27_at_6.35.47_PM_2_.jpeg',
+    originalFileName: 'WhatsApp Image 2026-11-27 at 6.35.47 PM (2).jpeg',
+    downloadUrl:
+      '/assets/certificates/qual-house-botulinum-toxin/WhatsApp_Image_2026-11-27_at_6.35.47_PM_2_.jpeg',
+    pdfUrl: '/certificates/Foundation-Botulinum-Toxin-HOuSE.pdf',
+    storagePath:
+      'certificates/qual-house-botulinum-toxin/WhatsApp_Image_2026-11-27_at_6.35.47_PM_2_.jpeg',
+    mimeType: 'image/jpeg',
+    documentType: 'image',
+    fileSize: 135126,
+  },
+  'qual-principle-eyebrow-lamination': {
+    available: true,
+    fileName: 'WhatsApp_Image_2026-11-27_at_6.35.47_PM_1_.jpeg',
+    originalFileName: 'WhatsApp Image 2026-11-27 at 6.35.47 PM (1).jpeg',
+    downloadUrl:
+      '/assets/certificates/qual-principle-eyebrow-lamination/WhatsApp_Image_2026-11-27_at_6.35.47_PM_1_.jpeg',
+    pdfUrl:
+      '/certificates/Eyebrow-Lamination-Diploma-Essex-Hair-Beauty-Academy-Principle.pdf',
+    storagePath:
+      'certificates/qual-principle-eyebrow-lamination/WhatsApp_Image_2026-11-27_at_6.35.47_PM_1_.jpeg',
+    mimeType: 'image/jpeg',
+    documentType: 'image',
+    fileSize: 154457,
+  },
+  'qual-essex-lash-lifting-tinting': {
+    available: true,
+    fileName: 'WhatsApp_Image_2026-11-27_at_6.35.47_PM.jpeg',
+    originalFileName: 'WhatsApp Image 2026-11-27 at 6.35.47 PM.jpeg',
+    downloadUrl:
+      '/assets/certificates/qual-essex-lash-lifting-tinting/WhatsApp_Image_2026-11-27_at_6.35.47_PM.jpeg',
+    pdfUrl:
+      '/certificates/Eyelash-Lifting-and-Tinting-Diploma-Essex-Hair-Beauty-Academy.pdf',
+    storagePath:
+      'certificates/qual-essex-lash-lifting-tinting/WhatsApp_Image_2026-11-27_at_6.35.47_PM.jpeg',
+    mimeType: 'image/jpeg',
+    documentType: 'image',
+    fileSize: 250303,
+  },
+  'qual-orane-pgd-cosmetology': {
+    available: true,
+    fileName: 'WhatsApp_Image_2026-11-27_at_6.35.48_PM.jpeg',
+    originalFileName: 'WhatsApp Image 2026-11-27 at 6.35.48 PM.jpeg',
+    downloadUrl:
+      '/assets/certificates/qual-orane-pgd-cosmetology/WhatsApp_Image_2026-11-27_at_6.35.48_PM.jpeg',
+    pdfUrl:
+      '/certificates/Post-Graduate-Diploma-in-Cosmetology-ORANE-International.pdf',
+    storagePath:
+      'certificates/qual-orane-pgd-cosmetology/WhatsApp_Image_2026-11-27_at_6.35.48_PM.jpeg',
+    mimeType: 'image/jpeg',
+    documentType: 'image',
+    fileSize: 254546,
+  },
+  'qual-harley-propen2-microneedling': {
+    available: true,
+    fileName: 'WhatsApp_Image_2026-11-27_at_6.35.46_PM.jpeg',
+    originalFileName: 'WhatsApp Image 2026-11-27 at 6.35.46 PM.jpeg',
+    downloadUrl:
+      '/assets/certificates/qual-harley-propen2-microneedling/WhatsApp_Image_2026-11-27_at_6.35.46_PM.jpeg',
+    pdfUrl:
+      '/certificates/Harley-Street-ProPen-2-Micro-Needling-Course-The-Harley-Laser-Specialists.pdf',
+    storagePath:
+      'certificates/qual-harley-propen2-microneedling/WhatsApp_Image_2026-11-27_at_6.35.46_PM.jpeg',
+    mimeType: 'image/jpeg',
+    documentType: 'image',
+    fileSize: 100596,
+  },
+};
+
+/**
+ * Converts legacy `/api/storage/certificates/<qualId>/<fileName>` or empty URLs
+ * into root-relative static public paths (`/assets/certificates/<qualId>/<fileName>`)
+ * that work identically in local Vite dev, AI Studio Preview, and live Vercel deployments.
+ */
+export function normalizeCertificateDocumentUrl(
+  url: string | null | undefined,
+  qualificationId?: string
+): string {
+  const trimmed = (url ?? '').trim();
+  const staticAsset = qualificationId
+    ? STATIC_CERTIFICATE_ASSETS[qualificationId]
+    : undefined;
+
+  if (!trimmed) {
+    return staticAsset ? staticAsset.downloadUrl : '';
+  }
+
+  if (trimmed.toLowerCase().startsWith('data:')) {
+    return staticAsset ? staticAsset.downloadUrl : '';
+  }
+
+  if (trimmed.startsWith('/api/storage/certificates/')) {
+    const rest = trimmed
+      .slice('/api/storage/certificates/'.length)
+      .split('?')[0];
+    const parts = rest.split('/').filter(Boolean);
+    if (parts.length >= 2) {
+      const qualId = decodeURIComponent(parts[0]);
+      const known = STATIC_CERTIFICATE_ASSETS[qualId];
+      if (known) {
+        return known.downloadUrl;
+      }
+      return `/assets/certificates/${parts.join('/')}`;
+    }
+    return staticAsset ? staticAsset.downloadUrl : '';
+  }
+
+  return trimmed;
+}
+
 export function isValidCertificateStorageUrl(url: string): boolean {
   const trimmed = (url || '').trim();
   if (trimmed === '') return true;
   if (trimmed.toLowerCase().startsWith('data:')) return false;
   if (trimmed.length > 2048) return false;
-  if (trimmed.startsWith('/api/storage/certificates/')) return true;
+  if (
+    trimmed.startsWith('/assets/certificates/') ||
+    trimmed.startsWith('/certificates/') ||
+    trimmed.startsWith('/api/storage/certificates/')
+  ) {
+    return true;
+  }
   return isValidExternalHttpUrl(trimmed);
 }
 
@@ -390,7 +532,7 @@ export function buildCertificateDownloadHref(documentUrl: string): string {
   const trimmed = (documentUrl || '').trim();
   if (!trimmed) return '';
   if (trimmed.startsWith('/api/storage/certificates/')) {
-    return trimmed.includes('?') ? `${trimmed}&download=1` : `${trimmed}?download=1`;
+    return normalizeCertificateDocumentUrl(trimmed);
   }
   return trimmed;
 }
@@ -428,6 +570,10 @@ export function mergeQualificationLists(
     seenIds.add(init.id);
     const fromDb = firestoreDocsMap.get(init.id);
     if (fromDb) {
+      const resolvedUrl = normalizeCertificateDocumentUrl(
+        fromDb.documentUrl || init.documentUrl,
+        init.id
+      );
       combined.push({
         ...init,
         ...fromDb,
@@ -436,17 +582,29 @@ export function mergeQualificationLists(
         categoryLabel: fromDb.categoryLabel || init.categoryLabel,
         description: fromDb.description || init.description,
         expectedFileName: fromDb.expectedFileName || init.expectedFileName,
+        documentUrl: resolvedUrl,
+        pdfUrl: fromDb.pdfUrl || init.pdfUrl,
+        documentType:
+          resolvedUrl && /\.(jpg|jpeg|png|webp)$/i.test(resolvedUrl)
+            ? 'image'
+            : fromDb.documentType || init.documentType,
         altText: fromDb.altText || init.altText,
       });
     } else {
-      combined.push(init);
+      combined.push({
+        ...init,
+        documentUrl: normalizeCertificateDocumentUrl(init.documentUrl, init.id),
+      });
     }
   }
 
   for (const [docId, record] of firestoreDocsMap.entries()) {
     if (!seenIds.has(docId)) {
       seenIds.add(docId);
-      combined.push(record);
+      combined.push({
+        ...record,
+        documentUrl: normalizeCertificateDocumentUrl(record.documentUrl, docId),
+      });
     }
   }
 
@@ -454,11 +612,13 @@ export function mergeQualificationLists(
 }
 
 /**
- * Reconciles every certificate record against the actual available binary files
- * on the server / storage layer so that:
- * 1. Available original certificate images/PDFs are linked with their verified downloadUrl and storagePath.
- * 2. Broken/missing local `/api/storage/certificates/...` URLs are detected and prevented from rendering dead 404 images,
- *    while preserving all qualification metadata and flagging records that need original files re-uploaded or Firestore synced.
+ * Reconciles every certificate record against verified static assets and optional
+ * server status so that:
+ * 1. On Vercel static deployments (`statusMap === null`), all bundled public certificates
+ *    resolve to their root-relative `/assets/certificates/...` URLs and never 404 on `/api/storage/...`.
+ * 2. When `/api/storage/certificates/status` is available, any server status is normalized
+ *    to static root-relative `/assets/certificates/...` paths.
+ * 3. Unknown custom records whose local binary does not exist are flagged cleanly without dead 404s.
  */
 export function reconcileQualificationsWithStorageStatus(
   qualifications: QualificationRecord[],
@@ -473,40 +633,58 @@ export function reconcileQualificationsWithStorageStatus(
     const rawUrl = (qual.documentUrl ?? '').trim();
     const isLocalStorageUrl =
       rawUrl.startsWith('/api/storage/certificates/') ||
-      rawUrl.startsWith('/assets/certificates/');
-    const serverStatus = statusMap ? statusMap[qual.id] : undefined;
+      rawUrl.startsWith('/assets/certificates/') ||
+      rawUrl.startsWith('/certificates/');
 
-    if (serverStatus && serverStatus.available && serverStatus.downloadUrl) {
+    const serverStatus = statusMap ? statusMap[qual.id] : undefined;
+    const staticFallback = STATIC_CERTIFICATE_ASSETS[qual.id];
+    const effectiveStatus =
+      serverStatus && serverStatus.available
+        ? serverStatus
+        : statusMap === null && staticFallback
+          ? staticFallback
+          : undefined;
+
+    if (effectiveStatus && effectiveStatus.available && effectiveStatus.downloadUrl) {
+      const normalizedDownloadUrl = normalizeCertificateDocumentUrl(
+        effectiveStatus.downloadUrl,
+        qual.id
+      );
       const updatedRecord: QualificationRecord = {
         ...qual,
-        documentUrl: serverStatus.downloadUrl,
-        documentType: serverStatus.documentType,
-        storagePath: serverStatus.storagePath || qual.storagePath,
-        mimeType: serverStatus.mimeType || qual.mimeType,
+        documentUrl: normalizedDownloadUrl,
+        pdfUrl: qual.pdfUrl || staticFallback?.pdfUrl,
+        documentType: effectiveStatus.documentType,
+        storagePath: effectiveStatus.storagePath || qual.storagePath,
+        mimeType: effectiveStatus.mimeType || qual.mimeType,
         fileSize:
-          serverStatus.fileSize && serverStatus.fileSize > 0
-            ? serverStatus.fileSize
+          effectiveStatus.fileSize && effectiveStatus.fileSize > 0
+            ? effectiveStatus.fileSize
             : qual.fileSize,
         uploadedFileName:
           (qual.uploadedFileName && qual.uploadedFileName.trim()) ||
-          serverStatus.originalFileName ||
-          serverStatus.fileName,
+          effectiveStatus.originalFileName ||
+          effectiveStatus.fileName,
       };
 
       reconciled.push(updatedRecord);
       repairedIds.push(qual.id);
 
       if (
-        rawUrl !== serverStatus.downloadUrl ||
-        (qual.storagePath ?? '') !== serverStatus.storagePath ||
-        qual.documentType !== serverStatus.documentType
+        rawUrl !== normalizedDownloadUrl ||
+        (qual.storagePath ?? '') !== effectiveStatus.storagePath ||
+        qual.documentType !== effectiveStatus.documentType
       ) {
         firestoreUpdatesNeeded.push(updatedRecord);
       }
       continue;
     }
 
-    if (isLocalStorageUrl && statusMap !== null && (!serverStatus || !serverStatus.available)) {
+    if (
+      isLocalStorageUrl &&
+      statusMap !== null &&
+      (!serverStatus || !serverStatus.available)
+    ) {
       missingBinaryIds.push(qual.id);
       const cleanedRecord: QualificationRecord = {
         ...qual,
@@ -520,7 +698,12 @@ export function reconcileQualificationsWithStorageStatus(
       continue;
     }
 
-    reconciled.push(qual);
+    const normalizedUrl = normalizeCertificateDocumentUrl(rawUrl, qual.id);
+    reconciled.push({
+      ...qual,
+      documentUrl: normalizedUrl,
+      pdfUrl: qual.pdfUrl || staticFallback?.pdfUrl,
+    });
   }
 
   return {

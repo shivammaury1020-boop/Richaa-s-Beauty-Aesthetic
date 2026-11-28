@@ -174,12 +174,14 @@ export interface QualificationRecord {
   categoryLabel: string;
   description: string;
   expectedFileName: string;
-  /** Download URL to the original uploaded PDF or certificate image scan (empty until uploaded; never Base64) */
+  /** Root-relative static path or download URL to the original certificate image/document */
   documentUrl: string;
+  /** Optional root-relative static path to the printable PDF edition of the original certificate */
+  pdfUrl?: string;
   documentType: 'pdf' | 'image';
   /** Original uploaded file name (e.g. "VTCT-Level-3-Diploma.pdf") */
   uploadedFileName?: string;
-  /** Firebase Storage object path (e.g. "certificates/qual-vtct-level-3-beauty-therapy/1732668000-VTCT.pdf") */
+  /** Storage or public asset path */
   storagePath?: string;
   /** MIME type of the uploaded file ("application/pdf", "image/jpeg", "image/png", "image/webp") */
   mimeType?: string;

@@ -177,7 +177,7 @@ function findLocalCertificateFile(
         mimeType,
         documentType,
         fileSize: stat.size,
-        downloadUrl: `/api/storage/certificates/${encodeURIComponent(
+        downloadUrl: `/assets/certificates/${encodeURIComponent(
           qualificationId
         )}/${encodeURIComponent(candidateName)}`,
         storagePath: `certificates/${qualificationId}/${candidateName}`,

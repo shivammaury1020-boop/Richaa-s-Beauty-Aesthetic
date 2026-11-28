@@ -7,12 +7,17 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  ExternalLink,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { QualificationRecord } from '../types/site';
-import { formatFileSize } from '../utils/siteLogic';
+import {
+  STATIC_CERTIFICATE_ASSETS,
+  formatFileSize,
+  normalizeCertificateDocumentUrl,
+} from '../utils/siteLogic';
 
 interface QualificationsSectionProps {
   compactHeader?: boolean;
@@ -23,15 +28,41 @@ export const QualificationsSection: React.FC<QualificationsSectionProps> = ({
 }) => {
   const { qualifications } = useSite();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [fallbackImageIds, setFallbackImageIds] = useState<Record<string, boolean>>(
+    {}
+  );
   const [brokenImageIds, setBrokenImageIds] = useState<Record<string, boolean>>(
     {}
   );
 
-  const sortedQualifications = [...qualifications].sort(
-    (a, b) => a.sortOrder - b.sortOrder
-  );
+  const sortedQualifications = [...qualifications]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((qual) => {
+      const normalizedUrl = normalizeCertificateDocumentUrl(
+        qual.documentUrl,
+        qual.id
+      );
+      const staticAsset = STATIC_CERTIFICATE_ASSETS[qual.id];
+      const fallbackCleanUrl = `/certificates/${qual.id}.jpg`;
+      const effectiveUrl = fallbackImageIds[qual.id]
+        ? fallbackCleanUrl
+        : normalizedUrl;
 
-  const markImageBroken = (id: string) => {
+      return {
+        ...qual,
+        documentUrl: effectiveUrl,
+        pdfUrl:
+          qual.pdfUrl ||
+          staticAsset?.pdfUrl ||
+          (qual.expectedFileName ? `/certificates/${qual.expectedFileName}` : undefined),
+      };
+    });
+
+  const handleImageError = (id: string) => {
+    if (!fallbackImageIds[id] && STATIC_CERTIFICATE_ASSETS[id]) {
+      setFallbackImageIds((prev) => ({ ...prev, [id]: true }));
+      return;
+    }
     setBrokenImageIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
   };
 
@@ -120,6 +151,7 @@ export const QualificationsSection: React.FC<QualificationsSectionProps> = ({
                 qual.documentUrl.trim().length > 0 &&
                 !brokenImageIds[qual.id]
             );
+            const originalFileHref = qual.pdfUrl || qual.documentUrl;
 
             return (
               <article
@@ -144,7 +176,7 @@ export const QualificationsSection: React.FC<QualificationsSectionProps> = ({
                         <img
                           src={qual.documentUrl}
                           alt={qual.altText}
-                          onError={() => markImageBroken(qual.id)}
+                          onError={() => handleImageError(qual.id)}
                           className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105 bg-white shadow-inner"
                           loading="lazy"
                         />
@@ -253,16 +285,30 @@ export const QualificationsSection: React.FC<QualificationsSectionProps> = ({
                 </div>
 
                 {/* Card Footer */}
-                <div className="px-6 sm:px-7 py-4 bg-[#F8F3EE]/60 border-t border-[#E8D5CA]/60 flex items-center justify-between text-xs text-[#382D28]/80 group-hover:bg-[#F2E8DF]/70 transition-colors">
-                  <span className="font-medium uppercase tracking-[0.16em] text-[11px]">
-                    {hasOriginalDocument
-                      ? 'View Original Certificate'
-                      : 'View Certificate Details'}
+                <div className="px-6 sm:px-7 py-4 bg-[#F8F3EE]/60 border-t border-[#E8D5CA]/60 flex items-center justify-between gap-2 text-xs text-[#382D28]/80 group-hover:bg-[#F2E8DF]/70 transition-colors">
+                  <span className="inline-flex items-center gap-1.5 font-medium uppercase tracking-[0.16em] text-[11px]">
+                    <ZoomIn className="w-3.5 h-3.5 text-[#C5A27E]" />
+                    {hasOriginalDocument ? 'Preview Certificate' : 'View Details'}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[#C5A27E] font-medium group-hover:translate-x-0.5 transition-transform">
-                    <ZoomIn className="w-3.5 h-3.5" />
-                    Preview
-                  </span>
+                  {originalFileHref ? (
+                    <a
+                      href={originalFileHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      aria-label={`Open original certificate PDF for ${qual.title} in a new tab`}
+                      className="inline-flex items-center gap-1 text-[#C5A27E] hover:text-[#382D28] font-medium uppercase tracking-[0.14em] text-[11px] transition-colors"
+                    >
+                      <span>View Original PDF</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[#C5A27E] font-medium group-hover:translate-x-0.5 transition-transform">
+                      <ZoomIn className="w-3.5 h-3.5" />
+                      Preview
+                    </span>
+                  )}
                 </div>
               </article>
             );
@@ -327,7 +373,7 @@ export const QualificationsSection: React.FC<QualificationsSectionProps> = ({
                   <img
                     src={selectedQual.documentUrl}
                     alt={selectedQual.altText}
-                    onError={() => markImageBroken(selectedQual.id)}
+                    onError={() => handleImageError(selectedQual.id)}
                     className="max-w-full max-h-[75vh] w-auto h-auto object-contain bg-white p-2.5 sm:p-3 border border-[#E8D5CA] shadow-lg"
                   />
                 ) : (
@@ -385,35 +431,67 @@ export const QualificationsSection: React.FC<QualificationsSectionProps> = ({
               )}
             </div>
 
-            {/* Modal Footer with Previous / Next Navigation */}
-            <div className="px-5 sm:px-7 py-3.5 bg-white border-t border-[#E8D5CA] flex items-center justify-between gap-4">
-              <button
-                type="button"
-                onClick={() =>
-                  setSelectedIndex(
-                    (selectedIndex - 1 + sortedQualifications.length) %
-                      sortedQualifications.length
-                  )
-                }
-                className="inline-flex items-center gap-2 px-4 py-2 border border-[#E8D5CA] hover:border-[#C5A27E] text-xs uppercase tracking-[0.16em] text-[#382D28] font-medium rounded-sm transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4 text-[#C5A27E]" />
-                <span>Previous</span>
-              </button>
+            {/* Modal Footer with Previous / Next Navigation & Open Original PDF Link */}
+            <div className="px-4 sm:px-7 py-3.5 bg-white border-t border-[#E8D5CA] flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4">
+              <div className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedIndex(
+                      (selectedIndex - 1 + sortedQualifications.length) %
+                        sortedQualifications.length
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 border border-[#E8D5CA] hover:border-[#C5A27E] text-xs uppercase tracking-[0.16em] text-[#382D28] font-medium rounded-sm transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4 text-[#C5A27E]" />
+                  <span>Previous</span>
+                </button>
 
-              <p className="text-xs text-[#A58A78] text-center truncate px-2">
-                <span className="tabular-nums font-medium text-[#382D28]">
+                <span className="sm:hidden tabular-nums text-xs font-medium text-[#382D28]">
                   {selectedIndex + 1} / {sortedQualifications.length}
                 </span>
-                <span className="hidden sm:inline"> · {selectedQual.title}</span>
-              </p>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedIndex(
+                      (selectedIndex + 1) % sortedQualifications.length
+                    )
+                  }
+                  className="sm:hidden inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#E8D5CA] hover:border-[#C5A27E] text-xs uppercase tracking-[0.16em] text-[#382D28] font-medium rounded-sm transition-colors cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-4 h-4 text-[#C5A27E]" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-[#A58A78] text-center px-2">
+                <div className="hidden sm:block">
+                  <span className="tabular-nums font-medium text-[#382D28]">
+                    {selectedIndex + 1} / {sortedQualifications.length}
+                  </span>
+                  <span className="hidden md:inline"> · {selectedQual.title}</span>
+                </div>
+                {(selectedQual.pdfUrl || selectedQual.documentUrl) && (
+                  <a
+                    href={selectedQual.pdfUrl || selectedQual.documentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#C5A27E] hover:text-[#382D28] font-medium uppercase tracking-[0.14em] text-[11px] transition-colors"
+                  >
+                    <span>View Original Certificate</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
 
               <button
                 type="button"
                 onClick={() =>
                   setSelectedIndex((selectedIndex + 1) % sortedQualifications.length)
                 }
-                className="inline-flex items-center gap-2 px-4 py-2 border border-[#E8D5CA] hover:border-[#C5A27E] text-xs uppercase tracking-[0.16em] text-[#382D28] font-medium rounded-sm transition-colors cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-2 px-4 py-2 border border-[#E8D5CA] hover:border-[#C5A27E] text-xs uppercase tracking-[0.16em] text-[#382D28] font-medium rounded-sm transition-colors cursor-pointer"
               >
                 <span>Next</span>
                 <ChevronRight className="w-4 h-4 text-[#C5A27E]" />
@@ -425,3 +503,4 @@ export const QualificationsSection: React.FC<QualificationsSectionProps> = ({
     </section>
   );
 };
+

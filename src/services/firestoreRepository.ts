@@ -18,8 +18,10 @@ import {
 } from '../data/initialData';
 import { OperationType, db, handleFirestoreError } from '../lib/firebase';
 import {
+  STATIC_CERTIFICATE_ASSETS,
   mergeGalleryItems,
   mergeQualificationLists,
+  normalizeCertificateDocumentUrl,
   normalizeTreatwellBookingUrl,
   reconcileQualificationsWithStorageStatus,
   type ServerCertificateStatusItem,
@@ -195,6 +197,14 @@ function mapDocToQualification(
   const cleanUrl = rawUrl.toLowerCase().startsWith('data:')
     ? ''
     : rawUrl.slice(0, 2048);
+  const normalizedUrl = normalizeCertificateDocumentUrl(cleanUrl, id);
+  const staticAsset = STATIC_CERTIFICATE_ASSETS[id];
+  const resolvedType: 'pdf' | 'image' =
+    normalizedUrl && /\.(jpg|jpeg|png|webp)$/i.test(normalizedUrl)
+      ? 'image'
+      : data.documentType === 'image'
+        ? 'image'
+        : 'pdf';
 
   return {
     id,
@@ -203,24 +213,28 @@ function mapDocToQualification(
     categoryLabel: String(data.categoryLabel || ''),
     description: String(data.description || ''),
     expectedFileName: String(data.expectedFileName || ''),
-    documentUrl: cleanUrl,
-    documentType: data.documentType === 'image' ? 'image' : 'pdf',
+    documentUrl: normalizedUrl,
+    pdfUrl:
+      typeof data.pdfUrl === 'string' && data.pdfUrl.trim()
+        ? data.pdfUrl.trim()
+        : staticAsset?.pdfUrl,
+    documentType: resolvedType,
     uploadedFileName:
       typeof data.uploadedFileName === 'string' && data.uploadedFileName.trim()
         ? data.uploadedFileName.trim()
-        : undefined,
+        : staticAsset?.originalFileName,
     storagePath:
       typeof data.storagePath === 'string' && data.storagePath.trim()
         ? data.storagePath.trim()
-        : undefined,
+        : staticAsset?.storagePath,
     mimeType:
       typeof data.mimeType === 'string' && data.mimeType.trim()
         ? data.mimeType.trim()
-        : undefined,
+        : staticAsset?.mimeType,
     fileSize:
       typeof data.fileSize === 'number' && data.fileSize > 0
         ? data.fileSize
-        : undefined,
+        : staticAsset?.fileSize,
     uploadedAt:
       typeof data.uploadedAt === 'string' && data.uploadedAt.trim()
         ? data.uploadedAt.trim()

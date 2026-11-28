@@ -736,8 +736,9 @@ export const INITIAL_ENQUIRIES: ContactEnquiry[] = [];
 
 /**
  * Verified salon qualifications & certifications.
- * Never use AI-generated or fabricated replacement certificate images;
- * original certificate PDFs/scans are displayed once uploaded.
+ * All certificate files are served from static root-relative public paths
+ * (`/assets/certificates/...` and `/certificates/...`) so they load identically
+ * in local Vite dev, AI Studio Preview, and production Vercel deployments.
  */
 export const INITIAL_QUALIFICATIONS: QualificationRecord[] = [
   {
@@ -749,7 +750,8 @@ export const INITIAL_QUALIFICATIONS: QualificationRecord[] = [
       'Advanced professional qualification covering comprehensive beauty therapy protocols, facial skincare, anatomy, physiology and salon hygiene standards.',
     expectedFileName: 'VTCT-Level-3-Diploma-in-Beauty-Therapy-Studies.pdf',
     documentUrl:
-      '/api/storage/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+      '/assets/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+    pdfUrl: '/certificates/VTCT-Level-3-Diploma-in-Beauty-Therapy-Studies.pdf',
     documentType: 'image',
     uploadedFileName:
       'VTCT Level 3 Diploma in Beauty Therapy Studies_page-0001.jpg',
@@ -770,8 +772,16 @@ export const INITIAL_QUALIFICATIONS: QualificationRecord[] = [
     description:
       'Foundation aesthetic qualification in Botulinum Toxin clinical theory, facial anatomy assessment, safe consultation practice and treatment protocols.',
     expectedFileName: 'Foundation-Botulinum-Toxin-HOuSE.pdf',
-    documentUrl: '',
-    documentType: 'pdf',
+    documentUrl:
+      '/assets/certificates/qual-house-botulinum-toxin/WhatsApp_Image_2026-11-27_at_6.35.47_PM_2_.jpeg',
+    pdfUrl: '/certificates/Foundation-Botulinum-Toxin-HOuSE.pdf',
+    documentType: 'image',
+    uploadedFileName: 'WhatsApp Image 2026-11-27 at 6.35.47 PM (2).jpeg',
+    storagePath:
+      'certificates/qual-house-botulinum-toxin/WhatsApp_Image_2026-11-27_at_6.35.47_PM_2_.jpeg',
+    mimeType: 'image/jpeg',
+    fileSize: 135126,
+    uploadedAt: '2026-11-28T12:34:39.919Z',
     altText:
       'Original certificate for Foundation Botulinum Toxin issued by HOuSE',
     sortOrder: 2,
@@ -785,8 +795,17 @@ export const INITIAL_QUALIFICATIONS: QualificationRecord[] = [
       'Specialist diploma in professional eyebrow lamination, hair restructuring, brow mapping symmetry, tint pairing and conditioning aftercare.',
     expectedFileName:
       'Eyebrow-Lamination-Diploma-Essex-Hair-Beauty-Academy-Principle.pdf',
-    documentUrl: '',
-    documentType: 'pdf',
+    documentUrl:
+      '/assets/certificates/qual-principle-eyebrow-lamination/WhatsApp_Image_2026-11-27_at_6.35.47_PM_1_.jpeg',
+    pdfUrl:
+      '/certificates/Eyebrow-Lamination-Diploma-Essex-Hair-Beauty-Academy-Principle.pdf',
+    documentType: 'image',
+    uploadedFileName: 'WhatsApp Image 2026-11-27 at 6.35.47 PM (1).jpeg',
+    storagePath:
+      'certificates/qual-principle-eyebrow-lamination/WhatsApp_Image_2026-11-27_at_6.35.47_PM_1_.jpeg',
+    mimeType: 'image/jpeg',
+    fileSize: 154457,
+    uploadedAt: '2026-11-28T12:34:39.973Z',
     altText:
       'Original certificate for Eyebrow Lamination Diploma issued by Essex Hair & Beauty Academy / Principle',
     sortOrder: 3,
@@ -800,8 +819,17 @@ export const INITIAL_QUALIFICATIONS: QualificationRecord[] = [
       'Accredited diploma in natural eyelash lifting and custom lash tinting techniques, shield selection, patch testing and eye-area safety.',
     expectedFileName:
       'Eyelash-Lifting-and-Tinting-Diploma-Essex-Hair-Beauty-Academy.pdf',
-    documentUrl: '',
-    documentType: 'pdf',
+    documentUrl:
+      '/assets/certificates/qual-essex-lash-lifting-tinting/WhatsApp_Image_2026-11-27_at_6.35.47_PM.jpeg',
+    pdfUrl:
+      '/certificates/Eyelash-Lifting-and-Tinting-Diploma-Essex-Hair-Beauty-Academy.pdf',
+    documentType: 'image',
+    uploadedFileName: 'WhatsApp Image 2026-11-27 at 6.35.47 PM.jpeg',
+    storagePath:
+      'certificates/qual-essex-lash-lifting-tinting/WhatsApp_Image_2026-11-27_at_6.35.47_PM.jpeg',
+    mimeType: 'image/jpeg',
+    fileSize: 250303,
+    uploadedAt: '2026-11-28T12:34:40.054Z',
     altText:
       'Original certificate for Eyelash Lifting & Tinting Diploma issued by Essex Hair & Beauty Academy',
     sortOrder: 4,
@@ -815,8 +843,17 @@ export const INITIAL_QUALIFICATIONS: QualificationRecord[] = [
       'Post-graduate cosmetology qualification encompassing advanced skin aesthetics, bespoke facial therapies, client consultation and beauty science.',
     expectedFileName:
       'Post-Graduate-Diploma-in-Cosmetology-ORANE-International.pdf',
-    documentUrl: '',
-    documentType: 'pdf',
+    documentUrl:
+      '/assets/certificates/qual-orane-pgd-cosmetology/WhatsApp_Image_2026-11-27_at_6.35.48_PM.jpeg',
+    pdfUrl:
+      '/certificates/Post-Graduate-Diploma-in-Cosmetology-ORANE-International.pdf',
+    documentType: 'image',
+    uploadedFileName: 'WhatsApp Image 2026-11-27 at 6.35.48 PM.jpeg',
+    storagePath:
+      'certificates/qual-orane-pgd-cosmetology/WhatsApp_Image_2026-11-27_at_6.35.48_PM.jpeg',
+    mimeType: 'image/jpeg',
+    fileSize: 254546,
+    uploadedAt: '2026-11-28T12:34:40.184Z',
     altText:
       'Original certificate for Post Graduate Diploma in Cosmetology issued by ORANE International',
     sortOrder: 5,
@@ -830,11 +867,21 @@ export const INITIAL_QUALIFICATIONS: QualificationRecord[] = [
       'Specialist Harley Street training in ProPen 2 micro-needling collagen induction therapy, sterile technique, depth control and skin recovery protocols.',
     expectedFileName:
       'Harley-Street-ProPen-2-Micro-Needling-Course-The-Harley-Laser-Specialists.pdf',
-    documentUrl: '',
-    documentType: 'pdf',
+    documentUrl:
+      '/assets/certificates/qual-harley-propen2-microneedling/WhatsApp_Image_2026-11-27_at_6.35.46_PM.jpeg',
+    pdfUrl:
+      '/certificates/Harley-Street-ProPen-2-Micro-Needling-Course-The-Harley-Laser-Specialists.pdf',
+    documentType: 'image',
+    uploadedFileName: 'WhatsApp Image 2026-11-27 at 6.35.46 PM.jpeg',
+    storagePath:
+      'certificates/qual-harley-propen2-microneedling/WhatsApp_Image_2026-11-27_at_6.35.46_PM.jpeg',
+    mimeType: 'image/jpeg',
+    fileSize: 100596,
+    uploadedAt: '2026-11-28T12:34:39.895Z',
     altText:
       'Original certificate for Harley Street ProPen 2 Micro-Needling Course issued by The Harley Laser Specialists',
     sortOrder: 6,
   },
 ];
+
 

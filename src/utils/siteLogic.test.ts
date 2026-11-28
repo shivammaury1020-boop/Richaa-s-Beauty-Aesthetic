@@ -4,6 +4,7 @@ import {
   MAX_CERTIFICATE_SIZE_BYTES,
   OFFICIAL_TREATWELL_BOOKING_URL,
   PRICE_COMING_SOON,
+  STATIC_CERTIFICATE_ASSETS,
   buildCertificateDownloadHref,
   buildWhatsAppUrl,
   filterGalleryByCategory,
@@ -16,6 +17,7 @@ import {
   isValidCertificateStorageUrl,
   mergeGalleryItems,
   mergeQualificationLists,
+  normalizeCertificateDocumentUrl,
   normalizeTreatwellBookingUrl,
   pathToRoute,
   reconcileQualificationsWithStorageStatus,
@@ -264,7 +266,7 @@ test('validateCertificateUploadFile removes 140 KB limit and accepts PDF, JPG, P
   assert.equal(badFormatResult.valid, false);
 });
 
-test('isValidCertificateStorageUrl rejects Base64 inline strings and accepts Firebase Storage or API URLs', () => {
+test('isValidCertificateStorageUrl and normalizeCertificateDocumentUrl map legacy /api/storage/ URLs to static root-relative paths', () => {
   assert.equal(
     isValidCertificateStorageUrl('data:application/pdf;base64,JVBERi0xLjQK'),
     false
@@ -277,7 +279,13 @@ test('isValidCertificateStorageUrl rejects Base64 inline strings and accepts Fir
   );
   assert.equal(
     isValidCertificateStorageUrl(
-      '/api/storage/certificates/qual-vtct-level-3-beauty-therapy/170000-vtct.pdf'
+      '/assets/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg'
+    ),
+    true
+  );
+  assert.equal(
+    isValidCertificateStorageUrl(
+      '/certificates/VTCT-Level-3-Diploma-in-Beauty-Therapy-Studies.pdf'
     ),
     true
   );
@@ -285,8 +293,31 @@ test('isValidCertificateStorageUrl rejects Base64 inline strings and accepts Fir
   assert.equal(formatFileSize(2.5 * 1024 * 1024), '2.50 MB');
   assert.equal(
     buildCertificateDownloadHref('/api/storage/certificates/qual-1/cert.pdf'),
-    '/api/storage/certificates/qual-1/cert.pdf?download=1'
+    '/assets/certificates/qual-1/cert.pdf'
   );
+  assert.equal(
+    normalizeCertificateDocumentUrl(
+      '/api/storage/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+      'qual-vtct-level-3'
+    ),
+    '/assets/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg'
+  );
+});
+
+test('all 6 INITIAL_QUALIFICATIONS have verified static root-relative image and PDF paths for Vercel builds', () => {
+  assert.equal(INITIAL_QUALIFICATIONS.length, 6);
+  for (const qual of INITIAL_QUALIFICATIONS) {
+    assert.ok(
+      qual.documentUrl.startsWith('/assets/certificates/'),
+      `Expected ${qual.id} documentUrl to start with /assets/certificates/, got ${qual.documentUrl}`
+    );
+    assert.ok(
+      qual.pdfUrl && qual.pdfUrl.startsWith('/certificates/'),
+      `Expected ${qual.id} pdfUrl to start with /certificates/, got ${qual.pdfUrl}`
+    );
+    assert.equal(qual.documentType, 'image');
+    assert.ok(STATIC_CERTIFICATE_ASSETS[qual.id]?.available);
+  }
 });
 
 test('Treatwell booking URL helpers always resolve exact official URL and normalize legacy Treatwell URLs', () => {
@@ -312,10 +343,10 @@ test('Treatwell booking URL helpers always resolve exact official URL and normal
   );
 });
 
-test('mergeQualificationLists and reconcileQualificationsWithStorageStatus repair all certificate records without limiting to 6', () => {
+test('mergeQualificationLists and reconcileQualificationsWithStorageStatus work both with server status and on Vercel static deployments (statusMap === null)', () => {
   const firestoreMap = new Map<string, QualificationRecord>();
 
-  // Simulate all 6 existing Firestore records + a 7th dynamic record
+  // Simulate all 6 existing Firestore records storing legacy /api/storage/certificates/... URLs + a 7th dynamic record
   for (const init of INITIAL_QUALIFICATIONS) {
     firestoreMap.set(init.id, {
       ...init,
@@ -340,6 +371,20 @@ test('mergeQualificationLists and reconcileQualificationsWithStorageStatus repai
   const merged = mergeQualificationLists(INITIAL_QUALIFICATIONS, firestoreMap);
   assert.equal(merged.length, 7);
 
+  // 1. Simulate Vercel static hosting where /api/storage/certificates/status is unavailable (statusMap === null)
+  const vercelSummary = reconcileQualificationsWithStorageStatus(merged, null);
+  assert.equal(vercelSummary.reconciled.length, 7);
+  for (const init of INITIAL_QUALIFICATIONS) {
+    const rec = vercelSummary.reconciled.find((q) => q.id === init.id);
+    assert.ok(rec);
+    assert.ok(
+      rec.documentUrl.startsWith('/assets/certificates/'),
+      `Vercel static build must resolve ${init.id} to /assets/certificates/...`
+    );
+    assert.ok(rec.pdfUrl?.startsWith('/certificates/'));
+  }
+
+  // 2. Simulate explicit server status map
   const summary = reconcileQualificationsWithStorageStatus(merged, {
     'qual-vtct-level-3': {
       available: true,
@@ -374,7 +419,7 @@ test('mergeQualificationLists and reconcileQualificationsWithStorageStatus repai
   const vtct = summary.reconciled.find((q) => q.id === 'qual-vtct-level-3');
   assert.equal(
     vtct?.documentUrl,
-    '/api/storage/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg'
+    '/assets/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg'
   );
   assert.equal(vtct?.title, 'VTCT Level 3 Diploma in Beauty Therapy Studies');
   assert.equal(
