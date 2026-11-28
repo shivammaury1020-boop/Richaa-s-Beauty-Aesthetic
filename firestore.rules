@@ -260,6 +260,53 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidQualification(data) {
+      return data.keys().hasAll([
+          'title', 'institution', 'categoryLabel', 'description',
+          'expectedFileName', 'documentUrl', 'documentType', 'altText', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'institution', 'categoryLabel', 'description',
+          'expectedFileName', 'documentUrl', 'documentType',
+          'uploadedFileName', 'storagePath', 'mimeType', 'fileSize', 'uploadedAt',
+          'altText', 'sortOrder', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 160 &&
+        data.categoryLabel is string && data.categoryLabel.size() <= 100 &&
+        data.description is string && data.description.size() <= 600 &&
+        data.expectedFileName is string && data.expectedFileName.size() <= 160 &&
+        data.documentUrl is string && data.documentUrl.size() <= 2048 && !data.documentUrl.matches('^data:.*') &&
+        data.documentType in ['pdf', 'image'] &&
+        isOptString(data, 'uploadedFileName', 200) &&
+        isOptString(data, 'storagePath', 500) &&
+        isOptString(data, 'mimeType', 100) &&
+        (!('fileSize' in data) || (data.fileSize is number && data.fileSize >= 0 && data.fileSize <= 15728640)) &&
+        isOptString(data, 'uploadedAt', 60) &&
+        data.altText is string && data.altText.size() <= 300 &&
+        data.sortOrder is number &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCertificateFileChunk(data) {
+      return data.keys().hasAll([
+          'qualificationId', 'fileName', 'mimeType',
+          'chunkIndex', 'totalChunks', 'fileSize', 'dataBase64', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'qualificationId', 'fileName', 'mimeType',
+          'chunkIndex', 'totalChunks', 'fileSize', 'dataBase64', 'updatedAt'
+        ]) &&
+        data.qualificationId is string && data.qualificationId.size() >= 1 && data.qualificationId.size() <= 128 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200 &&
+        data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 100 &&
+        data.chunkIndex is number && data.chunkIndex >= 0 && data.chunkIndex <= 30 &&
+        data.totalChunks is number && data.totalChunks >= 1 && data.totalChunks <= 30 &&
+        data.fileSize is number && data.fileSize >= 1 && data.fileSize <= 15728640 &&
+        data.dataBase64 is string && data.dataBase64.size() >= 1 && data.dataBase64.size() <= 900000 &&
+        data.updatedAt is timestamp;
+    }
+
     // -------------------------------------------------------------------------
     // Admin Registry & Profiles (Strictly Admin Only — No Public Registration)
     // -------------------------------------------------------------------------
@@ -348,6 +395,26 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time;
       allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    match /qualifications/{qualificationId} {
+      allow get: if isValidId(qualificationId);
+      allow list: if true;
+      allow create: if isValidId(qualificationId) && isValidQualification(incoming()) && isAdmin() &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(qualificationId) && isValidQualification(incoming()) && isAdmin() &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(qualificationId) && isAdmin();
+    }
+
+    match /certificate_file_chunks/{chunkId} {
+      allow get: if isValidId(chunkId);
+      allow list: if resource.data.totalChunks <= 30;
+      allow create: if isValidId(chunkId) && isValidCertificateFileChunk(incoming()) && isAdmin() &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(chunkId) && isValidCertificateFileChunk(incoming()) && isAdmin() &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(chunkId) && isAdmin();
     }
 
     // -------------------------------------------------------------------------

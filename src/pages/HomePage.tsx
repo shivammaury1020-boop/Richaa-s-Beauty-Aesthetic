@@ -5,6 +5,7 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   HeartHandshake,
   Mail,
   MapPin,
@@ -21,13 +22,23 @@ import {
   PRICING_CATEGORIES,
   buildWhatsAppUrl,
   filterServicesByCategory,
-  groupServicesForPricing,
+  getActiveTreatwellBookingUrl,
 } from '../utils/siteLogic';
 import { BotanicalMarginAccent } from '../components/BrandMark';
 import { ContactForm } from '../components/ContactForm';
 import { GalleryLightbox } from '../components/GalleryLightbox';
+import {
+  LocationFindUsSection,
+  OFFICIAL_GOOGLE_MAPS_URL,
+} from '../components/LocationFindUsSection';
 import { LuxuryImage } from '../components/LuxuryImage';
+import { OfficialPriceListSection } from '../components/OfficialPriceListSection';
+import { QualificationsSection } from '../components/QualificationsSection';
 import { ServiceCard } from '../components/ServiceCard';
+import {
+  TreatwellBookLink,
+  TreatwellFallbackNotice,
+} from '../components/TreatwellBookLink';
 
 const WHY_CHOOSE_ITEMS = [
   {
@@ -64,11 +75,9 @@ export function HomePage() {
     reviews,
     businessConfig,
     websiteContent,
-    openBookingModal,
   } = useSite();
 
   const [activeCategory, setActiveCategory] = useState<ServiceCategory | 'All'>('All');
-  const [activePricingTab, setActivePricingTab] = useState<ServiceCategory>('Lashes');
   const [galleryOffset, setGalleryOffset] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -110,19 +119,11 @@ export function HomePage() {
     [reviews]
   );
 
-  const pricingGroups = useMemo(
-    () => groupServicesForPricing(services),
-    [services]
-  );
-
-  const activePricingGroup =
-    pricingGroups.find((g) => g.category === activePricingTab) ??
-    pricingGroups[0];
-
   const whatsAppUrl = buildWhatsAppUrl(
     businessConfig.whatsappDigits,
     businessConfig.whatsappPrefill
   );
+  const treatwellBookingUrl = getActiveTreatwellBookingUrl(businessConfig);
 
   const maxOffset = Math.max(0, visibleGallery.length - 3);
   const displayedGallerySlice = visibleGallery.slice(
@@ -147,14 +148,13 @@ export function HomePage() {
               {websiteContent.heroDescription}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <button
-                type="button"
-                onClick={() => openBookingModal()}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-[14px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              <TreatwellBookLink
+                bookingUrl={treatwellBookingUrl}
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-[14px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] shadow-xs hover:shadow-md transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Book Appointment</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
-              </button>
+              </TreatwellBookLink>
               <button
                 type="button"
                 onClick={() => navigate({ page: 'services' })}
@@ -261,6 +261,9 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* SECTION B2 – QUALIFICATIONS & CERTIFICATIONS */}
+      <QualificationsSection />
 
       {/* SECTION C – SERVICES */}
       <section className="bg-[#F8F3EE] py-16 sm:py-20 lg:py-24">
@@ -381,14 +384,13 @@ export function HomePage() {
                 supplied by Richaa with client permission.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => openBookingModal()}
+            <TreatwellBookLink
+              bookingUrl={treatwellBookingUrl}
               className="inline-flex items-center gap-2 px-6 py-3 text-[13px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors self-start md:self-auto whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Book Appointment</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
-            </button>
+            </TreatwellBookLink>
           </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-7">
@@ -433,7 +435,7 @@ export function HomePage() {
                   <p className="mt-2 text-[14px] leading-relaxed text-[#5A4A42] flex-1">
                     {item.shortDescription}
                   </p>
-                  <div className="mt-5 pt-4 border-t border-[#E8D5CA]/70 flex items-center justify-between">
+                  <div className="mt-5 pt-4 border-t border-[#E8D5CA]/70 flex items-center justify-between gap-3">
                     <button
                       type="button"
                       onClick={() =>
@@ -443,13 +445,15 @@ export function HomePage() {
                     >
                       Treatment Guide →
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => openBookingModal(item.name)}
-                      className="text-[13px] font-medium text-[#A58A78] hover:text-[#382D28] transition-colors cursor-pointer"
+                    <TreatwellBookLink
+                      bookingUrl={treatwellBookingUrl}
+                      loadingLabel="Opening..."
+                      aria-label={`Book ${item.name} on Treatwell`}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors cursor-pointer"
                     >
-                      Book Treatment
-                    </button>
+                      <span>Book Now</span>
+                      <ExternalLink className="w-3 h-3" strokeWidth={1.6} />
+                    </TreatwellBookLink>
                   </div>
                 </div>
               </div>
@@ -510,19 +514,22 @@ export function HomePage() {
                         type="button"
                         onClick={() => setLightboxIndex(realIndex)}
                         aria-label={`Open ${item.title} in gallery lightbox`}
-                        className="group relative aspect-[4/3] rounded-[10px] overflow-hidden border border-[#E8D5CA] bg-[#FFFFFF] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A27E]"
+                        className="group flex flex-col rounded-[12px] overflow-hidden border border-[#E8D5CA] bg-[#FFFFFF] text-left cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C5A27E] hover:shadow-[0_12px_28px_rgba(56,45,40,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A27E]"
                       >
-                        <LuxuryImage
-                          src={item.image}
-                          alt={item.imageAlt}
-                          containerClassName="w-full h-full"
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#382D28]/75 via-[#382D28]/30 to-transparent opacity-90 group-hover:opacity-100 transition-opacity">
-                          <p className="text-[12px] font-medium text-[#FFFFFF] leading-tight">
+                        <div className="h-[220px] w-full bg-[#F8F3EE] p-2.5 flex items-center justify-center border-b border-[#E8D5CA]/60">
+                          <LuxuryImage
+                            src={item.image}
+                            alt={item.imageAlt}
+                            containerClassName="w-full h-full flex items-center justify-center bg-transparent"
+                            className="max-w-full max-h-full w-auto h-auto object-contain object-center rounded-[6px] transition-transform duration-500 group-hover:scale-[1.03]"
+                            noOverflowHidden
+                          />
+                        </div>
+                        <div className="p-3 bg-[#FFFFFF]">
+                          <p className="text-[12px] font-medium text-[#382D28] leading-tight truncate">
                             {item.title}
                           </p>
-                          <p className="text-[10px] text-[#F2E8DF]/90">
+                          <p className="text-[10px] uppercase tracking-[0.12em] text-[#A58A78] mt-0.5 truncate">
                             {item.category}
                           </p>
                         </div>
@@ -649,125 +656,90 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION H – PRICING PREVIEW */}
-      <section className="bg-[#F8F3EE] border-t border-[#E8D5CA]/80 py-16 sm:py-20">
-        <div className="max-w-[1040px] mx-auto px-6 sm:px-10">
-          <div className="text-center max-w-2xl mx-auto">
+      {/* SECTION H – OFFICIAL SERVICES & PRICE LIST PREVIEW */}
+      <section
+        id="price-list"
+        aria-labelledby="home-price-list-heading"
+        className="bg-[#F8F3EE] border-t border-[#E8D5CA]/80 py-16 sm:py-20"
+      >
+        <div className="max-w-[1080px] mx-auto px-4 sm:px-8 lg:px-10">
+          <div className="text-center max-w-2xl mx-auto mb-10">
             <p className="text-[11px] sm:text-[12px] tracking-[0.22em] uppercase text-[#A58A78] font-medium">
-              Treatment Menu
+              Official Treatment Menu
             </p>
-            <h2 className="mt-2.5 font-serif text-[34px] sm:text-[42px] leading-[1.14] text-[#382D28]">
-              {websiteContent.pricingHeading}
-            </h2>
-            <div className="w-12 h-[1px] bg-[#C5A27E] mx-auto my-5" aria-hidden="true" />
-            <p className="text-[14px] text-[#5A4A42]">
-              Transparent pricing curated directly from Richaa&apos;s official
-              treatment list.
-            </p>
-          </div>
-
-          <div
-            className="mt-8 flex flex-wrap items-center justify-center gap-2"
-            role="tablist"
-            aria-label="Pricing categories"
-          >
-            {PRICING_CATEGORIES.map((category) => {
-              const isSelected = activePricingTab === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActivePricingTab(category)}
-                  className={`px-4 py-2 text-[13px] rounded-[4px] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#C5A27E] text-white border-[#C5A27E]'
-                      : 'bg-[#FFFFFF] text-[#5A4A42] border-[#E8D5CA] hover:border-[#C5A27E]'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-8 bg-[#FFFFFF] border border-[#E8D5CA] rounded-[12px] divide-y divide-[#E8D5CA]/70">
-            {activePricingGroup?.items.map((item) => (
-              <div
-                key={item.id}
-                className="p-5 sm:px-8 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div>
-                  <h3 className="font-serif text-[23px] text-[#382D28]">
-                    {item.name}
-                  </h3>
-                  <p className="text-[13px] text-[#5A4A42] mt-0.5 max-w-xl">
-                    {item.shortDescription}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between sm:justify-end gap-5 shrink-0">
-                  <span className="text-[13px] italic text-[#A58A78] tabular-nums">
-                    {item.displayPrice}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => openBookingModal(item.name)}
-                    className="text-[13px] font-medium text-[#382D28] underline underline-offset-4 hover:text-[#A58A78] transition-colors whitespace-nowrap cursor-pointer"
-                  >
-                    Book / Enquire
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 text-center">
-            <button
-              type="button"
-              onClick={() => navigate({ page: 'pricing' })}
-              className="inline-flex items-center gap-2 text-[14px] font-medium text-[#382D28] hover:text-[#A58A78] transition-colors cursor-pointer"
+            <h2
+              id="home-price-list-heading"
+              className="mt-2.5 font-serif text-[34px] sm:text-[44px] leading-[1.12] text-[#382D28]"
             >
-              <span>View Full Treatment &amp; Pricing Guide</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
-            </button>
+              Services &amp; Price List
+            </h2>
+            <div
+              className="w-12 h-[1px] bg-[#C5A27E] mx-auto my-5"
+              aria-hidden="true"
+            />
+            <p className="text-[14.5px] text-[#5A4A42] leading-relaxed">
+              Verified GBP (£) pricing across all seven Beauty By Richaa service
+              categories. Select any category to browse treatments and book
+              directly via Treatwell.
+            </p>
           </div>
+
+          <OfficialPriceListSection mode="preview" />
         </div>
       </section>
 
-      {/* SECTION I – BOOKING CTA BAND */}
-      <section className="bg-[#F2E8DF] border-y border-[#E8D5CA] py-16 sm:py-20">
-        <div className="max-w-[920px] mx-auto px-6 sm:px-10 text-center">
-          <p className="text-[11px] sm:text-[12px] tracking-[0.22em] uppercase text-[#A58A78] font-medium">
-            Online Appointments
+      {/* SECTION I – ONLINE BOOKING SECTION (OFFICIAL TREATWELL INTEGRATION) */}
+      <section
+        id="online-booking"
+        aria-labelledby="online-booking-heading"
+        className="bg-[#F2E8DF] border-y border-[#E8D5CA] py-16 sm:py-20 lg:py-24 relative overflow-hidden"
+      >
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#C5A27E]/15 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="max-w-[920px] mx-auto px-6 sm:px-10 text-center relative z-10">
+          <p className="text-[11px] sm:text-[12px] tracking-[0.22em] uppercase text-[#C5A27E] font-semibold">
+            Online Booking · Beauty By Richaa
           </p>
-          <h2 className="mt-3 font-serif text-[36px] sm:text-[46px] leading-[1.12] text-[#382D28]">
-            {websiteContent.bookingHeading}
+          <h2
+            id="online-booking-heading"
+            className="mt-3 font-serif text-[36px] sm:text-[48px] leading-[1.12] text-[#382D28]"
+          >
+            Book Your Beauty Appointment
           </h2>
-          <p className="mt-4 text-[15px] leading-relaxed text-[#5A4A42] max-w-xl mx-auto">
-            Ready to experience personalised beauty and aesthetic care? Book
-            directly through our booking platform or speak with Richaa on
-            WhatsApp for tailored advice before your visit.
+          <p className="mt-2.5 font-serif italic text-[20px] sm:text-[23px] text-[#A58A78]">
+            Your beauty journey starts here.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => openBookingModal()}
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 text-[14px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors whitespace-nowrap cursor-pointer"
+          <div className="w-12 h-[1px] bg-[#C5A27E] mx-auto my-5" aria-hidden="true" />
+          <p className="text-[15px] leading-relaxed text-[#5A4A42] max-w-xl mx-auto">
+            Ready to experience personalised beauty and aesthetic care at Beauty
+            By Richaa? Reserve your preferred date and treatment online via our
+            official Treatwell booking portal or chat with Richaa on WhatsApp.
+          </p>
+          <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5">
+            <TreatwellBookLink
+              bookingUrl={treatwellBookingUrl}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-9 py-4 text-[14px] font-medium tracking-[0.05em] uppercase text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] shadow-sm hover:shadow-md transition-all duration-300 whitespace-nowrap cursor-pointer"
             >
               <Calendar className="w-4 h-4" strokeWidth={1.6} />
-              <span>Book Appointment</span>
-            </button>
+              <span>Book Now</span>
+              <ExternalLink className="w-3.5 h-3.5 opacity-90" strokeWidth={1.6} />
+            </TreatwellBookLink>
             <a
               href={whatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 text-[14px] font-medium text-[#382D28] bg-[#FFFFFF] border border-[#E8D5CA] hover:border-[#C5A27E] rounded-[4px] transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 text-[14px] font-medium text-[#382D28] bg-[#FFFFFF] border border-[#E8D5CA] hover:border-[#C5A27E] rounded-[4px] transition-colors whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4 text-[#C5A27E]" strokeWidth={1.6} />
               <span>{businessConfig.whatsappCta}</span>
             </a>
           </div>
+          <TreatwellFallbackNotice
+            bookingUrl={treatwellBookingUrl}
+            className="mt-5"
+          />
         </div>
       </section>
 
@@ -838,17 +810,25 @@ export function HomePage() {
                   </div>
                 </a>
 
-                <div className="flex items-start gap-4 p-4 bg-[#F2E8DF]/70 border border-[#E8D5CA] rounded-[8px]">
-                  <MapPin className="w-5 h-5 text-[#A58A78] mt-0.5 shrink-0" strokeWidth={1.5} />
+                <a
+                  href={OFFICIAL_GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-4 p-4 bg-[#F2E8DF]/70 border border-[#E8D5CA] rounded-[8px] hover:border-[#C5A27E] transition-colors"
+                >
+                  <MapPin className="w-5 h-5 text-[#C5A27E] mt-0.5 shrink-0" strokeWidth={1.5} />
                   <div>
                     <p className="text-[12px] uppercase tracking-[0.12em] text-[#A58A78]">
-                      Studio Location
+                      Studio Location — Beauty By Richaa
                     </p>
-                    <p className="text-[14px] text-[#5A4A42] leading-relaxed">
+                    <p className="text-[14px] text-[#382D28] font-medium leading-relaxed">
                       {businessConfig.addressText}
                     </p>
+                    <p className="mt-1 text-[12px] text-[#C5A27E] font-medium">
+                      Get Directions on Google Maps →
+                    </p>
                   </div>
-                </div>
+                </a>
               </div>
             </div>
 
@@ -858,6 +838,9 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* SECTION K – LOCATION & FIND US (INTERACTIVE GOOGLE MAPS) */}
+      <LocationFindUsSection />
 
       <GalleryLightbox
         items={visibleGallery}

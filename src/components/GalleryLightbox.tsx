@@ -70,16 +70,51 @@ export function GalleryLightbox({
           </button>
         </div>
 
-        <div className="relative bg-[#F2E8DF] flex items-center justify-center">
-          <div className="w-full max-h-[65vh] aspect-[4/3] sm:aspect-[16/10]">
-            <LuxuryImage
-              src={current.image}
-              alt={current.imageAlt}
-              containerClassName="w-full h-full"
-              className="w-full h-full object-cover"
-              priority
-            />
-          </div>
+        <div className="relative bg-[#F2E8DF] flex items-center justify-center px-14 sm:px-16 py-5 min-h-[320px] max-h-[72vh]">
+          {current.itemType === 'before_after' && current.beforeImage ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-h-[66vh] items-center justify-center">
+              <div className="relative flex flex-col items-center justify-center bg-[#F8F3EE] rounded-[10px] p-2">
+                <LuxuryImage
+                  key={`${current.id}-before`}
+                  src={current.beforeImage}
+                  alt={`Before — ${current.title}`}
+                  containerClassName="w-full flex items-center justify-center bg-transparent"
+                  className="max-h-[58vh] w-auto max-w-full object-contain object-center rounded-[8px]"
+                  noOverflowHidden
+                  priority
+                />
+                <span className="mt-2 text-[10px] tracking-[0.16em] uppercase text-[#5A4A42]">
+                  Before
+                </span>
+              </div>
+              <div className="relative flex flex-col items-center justify-center bg-[#F8F3EE] rounded-[10px] p-2">
+                <LuxuryImage
+                  key={`${current.id}-after`}
+                  src={current.image}
+                  alt={`After — ${current.title}`}
+                  containerClassName="w-full flex items-center justify-center bg-transparent"
+                  className="max-h-[58vh] w-auto max-w-full object-contain object-center rounded-[8px]"
+                  noOverflowHidden
+                  priority
+                />
+                <span className="mt-2 text-[10px] tracking-[0.16em] uppercase text-[#A58A78] font-medium">
+                  After
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="w-full flex items-center justify-center">
+              <LuxuryImage
+                key={current.id}
+                src={current.image}
+                alt={current.imageAlt}
+                containerClassName="w-full flex items-center justify-center bg-transparent"
+                className="max-h-[66vh] w-auto max-w-full object-contain object-center rounded-[10px] shadow-[0_10px_28px_rgba(56,45,40,0.12)]"
+                noOverflowHidden
+                priority
+              />
+            </div>
+          )}
 
           {items.length > 1 && (
             <>

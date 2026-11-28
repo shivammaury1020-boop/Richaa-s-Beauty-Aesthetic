@@ -47,6 +47,16 @@
   animation: luxuryFadeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.treatment-detail-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 600px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-luxury-fade {
     animation: none;

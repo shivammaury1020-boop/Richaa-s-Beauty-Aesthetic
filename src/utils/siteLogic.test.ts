@@ -1,26 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  MAX_CERTIFICATE_SIZE_BYTES,
+  OFFICIAL_TREATWELL_BOOKING_URL,
   PRICE_COMING_SOON,
+  buildCertificateDownloadHref,
   buildWhatsAppUrl,
-  computeDashboardMetrics,
-  createEnquiryRecord,
-  filterAppointments,
+  filterGalleryByCategory,
   filterServicesByCategory,
+  formatFileSize,
   formatServicePrice,
+  getActiveTreatwellBookingUrl,
+  getUniqueGalleryVideos,
   groupServicesForPricing,
-  mapServiceGroupToPricingCategory,
+  isValidCertificateStorageUrl,
+  mergeGalleryItems,
+  mergeQualificationLists,
+  normalizeTreatwellBookingUrl,
   pathToRoute,
+  reconcileQualificationsWithStorageStatus,
   resolveBookingDestination,
   routeToPath,
   slugifyTreatmentName,
-  validateAppointmentInput,
+  validateCertificateUploadFile,
   validateContactForm,
 } from './siteLogic';
+import {
+  CLIENT_GALLERY_RESULTS,
+  CLIENT_GALLERY_VIDEOS,
+  INITIAL_GALLERY,
+  INITIAL_QUALIFICATIONS,
+} from '../data/initialData';
 import type {
-  Appointment,
   BusinessConfig,
-  ContactEnquiry,
+  QualificationRecord,
   TreatmentService,
 } from '../types/site';
 
@@ -182,119 +195,11 @@ test('resolveBookingDestination handles placeholder vs configured booking URL', 
   assert.equal(configured.url, 'https://www.fresha.com/a/richaas-beauty-aesthetic');
 });
 
-test('computeDashboardMetrics accurately aggregates appointments and enquiries', () => {
-  const appointments: Appointment[] = [
-    {
-      id: 'a1',
-      customerName: 'Priya Sharma',
-      customerPhone: '+44 7700 900001',
-      serviceName: 'Brow Lamination',
-      appointmentDate: '2026-11-19',
-      appointmentTime: '10:30',
-      status: 'pending',
-      source: 'manual',
-      internalNotes: '',
-      createdAt: '2026-11-18T10:00:00Z',
-      updatedAt: '2026-11-18T10:00:00Z',
-    },
-    {
-      id: 'a2',
-      customerName: 'Chloe Bennett',
-      customerPhone: '+44 7700 900002',
-      serviceName: 'Bespoke Facials',
-      appointmentDate: '2026-11-19',
-      appointmentTime: '14:00',
-      status: 'confirmed',
-      source: 'manual',
-      internalNotes: 'Sensitive skin',
-      createdAt: '2026-11-18T11:00:00Z',
-      updatedAt: '2026-11-18T11:00:00Z',
-    },
-    {
-      id: 'a3',
-      customerName: 'Hannah Clarke',
-      customerPhone: '+44 7700 900003',
-      serviceName: 'Lash Lifts',
-      appointmentDate: '2026-11-19',
-      appointmentTime: '16:00',
-      status: 'cancelled',
-      source: 'manual',
-      internalNotes: '',
-      createdAt: '2026-11-18T12:00:00Z',
-      updatedAt: '2026-11-18T12:00:00Z',
-    },
-    {
-      id: 'a4',
-      customerName: 'Nadia Khan',
-      customerPhone: '+44 7700 900004',
-      serviceName: 'Microneedling',
-      appointmentDate: '2026-11-18',
-      appointmentTime: '11:00',
-      status: 'completed',
-      source: 'manual',
-      internalNotes: '',
-      createdAt: '2026-11-17T10:00:00Z',
-      updatedAt: '2026-11-18T12:00:00Z',
-    },
-  ];
-  const enquiries: ContactEnquiry[] = [
-    createEnquiryRecord({
-      fullName: 'Amara Patel',
-      email: 'amara@example.co.uk',
-      phone: '+44 7700 900123',
-      treatmentInterest: 'Bespoke Facials',
-      message: 'Enquiring about availability next Tuesday afternoon.',
-      consent: true,
-    }),
-  ];
-
-  const metrics = computeDashboardMetrics(appointments, enquiries, '2026-11-19');
-  assert.equal(metrics.totalAppointments, 4);
-  assert.equal(metrics.todaysAppointments, 2); // excludes cancelled
-  assert.equal(metrics.pendingBookings, 1);
-  assert.equal(metrics.confirmedBookings, 1);
-  assert.equal(metrics.completedAppointments, 1);
-  assert.equal(metrics.cancelledAppointments, 1);
-  assert.equal(metrics.totalEnquiries, 1);
-  assert.equal(metrics.unreadEnquiries, 1);
-
-  const filtered = filterAppointments(appointments, {
-    date: '2026-11-19',
-    status: 'confirmed',
-    search: 'chloe',
-  });
-  assert.equal(filtered.length, 1);
-  assert.equal(filtered[0].id, 'a2');
-});
-
-test('category mapping, slugification, and appointment validation work cleanly', () => {
-  assert.equal(mapServiceGroupToPricingCategory('Threading'), 'Brows');
-  assert.equal(mapServiceGroupToPricingCategory('Microneedling'), 'Aesthetics');
-  assert.equal(mapServiceGroupToPricingCategory('Lash Lifts'), 'Lashes');
+test('slugifyTreatmentName formats clean URL slugs', () => {
   assert.equal(slugifyTreatmentName('Luxury Hydro Facial!'), 'luxury-hydro-facial');
-
-  assert.ok(
-    validateAppointmentInput({
-      customerName: 'A',
-      customerPhone: '123',
-      serviceName: '',
-      appointmentDate: 'bad',
-      appointmentTime: '',
-    })
-  );
-  assert.equal(
-    validateAppointmentInput({
-      customerName: 'Sophia Ward',
-      customerPhone: '+44 7700 900444',
-      serviceName: 'Brow Lamination',
-      appointmentDate: '2026-11-25',
-      appointmentTime: '11:30',
-    }),
-    null
-  );
 });
 
-test('routing round-trips public and admin paths cleanly', () => {
+test('routing round-trips public paths and blocks /admin routes by resolving to home', () => {
   assert.deepEqual(pathToRoute('/'), { page: 'home' });
   assert.deepEqual(pathToRoute('/services/brow-lamination'), {
     page: 'service-detail',
@@ -304,6 +209,245 @@ test('routing round-trips public and admin paths cleanly', () => {
     routeToPath({ page: 'service-detail', slug: 'brow-lamination' }),
     '/services/brow-lamination'
   );
-  assert.deepEqual(pathToRoute('/admin'), { page: 'admin' });
-  assert.deepEqual(pathToRoute('/admin/appointments'), { page: 'admin' });
+  assert.deepEqual(pathToRoute('/gallery'), { page: 'gallery' });
+  assert.deepEqual(pathToRoute('/pricing'), { page: 'pricing' });
+  assert.deepEqual(pathToRoute('/admin'), { page: 'home' });
+  assert.deepEqual(pathToRoute('/admin/appointments'), { page: 'home' });
+  assert.deepEqual(pathToRoute('/admin/login'), { page: 'home' });
 });
+
+test('validateCertificateUploadFile removes 140 KB limit and accepts PDF, JPG, PNG up to 15 MB', () => {
+  // 5 MB PDF (well over old 140 KB inline limit)
+  const pdfResult = validateCertificateUploadFile({
+    name: 'VTCT-Level-3-Diploma-in-Beauty-Therapy-Studies.pdf',
+    type: 'application/pdf',
+    size: 5 * 1024 * 1024,
+  });
+  assert.equal(pdfResult.valid, true);
+  assert.equal(pdfResult.documentType, 'pdf');
+  assert.equal(pdfResult.resolvedMimeType, 'application/pdf');
+
+  // High-res PNG scan (3.2 MB)
+  const pngResult = validateCertificateUploadFile({
+    name: 'HOuSE-Foundation-Botulinum-Toxin.png',
+    type: 'image/png',
+    size: 3.2 * 1024 * 1024,
+  });
+  assert.equal(pngResult.valid, true);
+  assert.equal(pngResult.documentType, 'image');
+  assert.equal(pngResult.resolvedMimeType, 'image/png');
+
+  // Empty file rejected
+  const emptyResult = validateCertificateUploadFile({
+    name: 'empty.pdf',
+    type: 'application/pdf',
+    size: 0,
+  });
+  assert.equal(emptyResult.valid, false);
+  assert.ok(emptyResult.error?.includes('empty'));
+
+  // File exceeding 15 MB rejected
+  const oversizedResult = validateCertificateUploadFile({
+    name: 'huge.pdf',
+    type: 'application/pdf',
+    size: MAX_CERTIFICATE_SIZE_BYTES + 1024,
+  });
+  assert.equal(oversizedResult.valid, false);
+  assert.ok(oversizedResult.error?.includes('15 MB'));
+
+  // Unsupported format rejected
+  const badFormatResult = validateCertificateUploadFile({
+    name: 'script.exe',
+    type: 'application/x-msdownload',
+    size: 2048,
+  });
+  assert.equal(badFormatResult.valid, false);
+});
+
+test('isValidCertificateStorageUrl rejects Base64 inline strings and accepts Firebase Storage or API URLs', () => {
+  assert.equal(
+    isValidCertificateStorageUrl('data:application/pdf;base64,JVBERi0xLjQK'),
+    false
+  );
+  assert.equal(
+    isValidCertificateStorageUrl(
+      'https://firebasestorage.googleapis.com/v0/b/bucket/o/certificates%2Fqual-1%2Fcert.pdf?alt=media'
+    ),
+    true
+  );
+  assert.equal(
+    isValidCertificateStorageUrl(
+      '/api/storage/certificates/qual-vtct-level-3-beauty-therapy/170000-vtct.pdf'
+    ),
+    true
+  );
+  assert.equal(formatFileSize(512 * 1024), '512.0 KB');
+  assert.equal(formatFileSize(2.5 * 1024 * 1024), '2.50 MB');
+  assert.equal(
+    buildCertificateDownloadHref('/api/storage/certificates/qual-1/cert.pdf'),
+    '/api/storage/certificates/qual-1/cert.pdf?download=1'
+  );
+});
+
+test('Treatwell booking URL helpers always resolve exact official URL and normalize legacy Treatwell URLs', () => {
+  assert.equal(
+    OFFICIAL_TREATWELL_BOOKING_URL,
+    'https://trea.tw/GFZVuQsjsSWT9dcBn'
+  );
+  assert.equal(
+    getActiveTreatwellBookingUrl(baseConfig),
+    'https://trea.tw/GFZVuQsjsSWT9dcBn'
+  );
+  assert.equal(
+    normalizeTreatwellBookingUrl('https://www.treatwell.co.uk/place/richaas-beauty-aesthetic/'),
+    'https://trea.tw/GFZVuQsjsSWT9dcBn'
+  );
+  assert.equal(
+    normalizeTreatwellBookingUrl('  https://trea.tw/GFZVuQsjsSWT9dcBn  '),
+    'https://trea.tw/GFZVuQsjsSWT9dcBn'
+  );
+  assert.equal(
+    normalizeTreatwellBookingUrl(''),
+    'https://trea.tw/GFZVuQsjsSWT9dcBn'
+  );
+});
+
+test('mergeQualificationLists and reconcileQualificationsWithStorageStatus repair all certificate records without limiting to 6', () => {
+  const firestoreMap = new Map<string, QualificationRecord>();
+
+  // Simulate all 6 existing Firestore records + a 7th dynamic record
+  for (const init of INITIAL_QUALIFICATIONS) {
+    firestoreMap.set(init.id, {
+      ...init,
+      documentUrl: `/api/storage/certificates/${init.id}/1795748000-stale.jpg`,
+      documentType: 'image',
+      storagePath: `certificates/${init.id}/1795748000-stale.jpg`,
+    });
+  }
+  firestoreMap.set('qual-extra-7', {
+    id: 'qual-extra-7',
+    title: 'Advanced Korean Facial Certificate',
+    institution: 'Seoul Aesthetic Academy',
+    categoryLabel: 'Advanced Skin',
+    description: 'Glass-skin facial certification.',
+    expectedFileName: 'Korean-Facial.pdf',
+    documentUrl: '/api/storage/certificates/qual-extra-7/korean.jpg',
+    documentType: 'image',
+    altText: 'Original certificate for Advanced Korean Facial Certificate',
+    sortOrder: 7,
+  });
+
+  const merged = mergeQualificationLists(INITIAL_QUALIFICATIONS, firestoreMap);
+  assert.equal(merged.length, 7);
+
+  const summary = reconcileQualificationsWithStorageStatus(merged, {
+    'qual-vtct-level-3': {
+      available: true,
+      fileName:
+        '1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+      originalFileName:
+        'VTCT Level 3 Diploma in Beauty Therapy Studies_page-0001.jpg',
+      downloadUrl:
+        '/api/storage/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+      storagePath:
+        'certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+      mimeType: 'image/jpeg',
+      documentType: 'image',
+      fileSize: 92490,
+    },
+    'qual-house-botulinum-toxin': {
+      available: false,
+      fileName: '',
+      originalFileName: '',
+      downloadUrl: '',
+      storagePath: '',
+      mimeType: '',
+      documentType: 'pdf',
+      fileSize: 0,
+    },
+  });
+
+  assert.equal(summary.reconciled.length, 7);
+  assert.deepEqual(summary.repairedIds, ['qual-vtct-level-3']);
+  assert.equal(summary.missingBinaryIds.length, 6);
+
+  const vtct = summary.reconciled.find((q) => q.id === 'qual-vtct-level-3');
+  assert.equal(
+    vtct?.documentUrl,
+    '/api/storage/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg'
+  );
+  assert.equal(vtct?.title, 'VTCT Level 3 Diploma in Beauty Therapy Studies');
+  assert.equal(
+    vtct?.institution,
+    'VTCT (Vocational Training Charitable Trust)'
+  );
+
+  // Missing binary files have dead local URL cleared so no broken 404 image renders, while preserving title & institution
+  const house = summary.reconciled.find(
+    (q) => q.id === 'qual-house-botulinum-toxin'
+  );
+  assert.equal(house?.documentUrl, '');
+  assert.equal(house?.title, 'Foundation Botulinum Toxin');
+  assert.equal(house?.institution, 'HOuSE');
+});
+
+test('gallery includes all 11 uploaded client images with zero duplicates, preserves existing items, and filters all requested categories', () => {
+  assert.equal(CLIENT_GALLERY_RESULTS.length, 11);
+  const uniquePaths = new Set(CLIENT_GALLERY_RESULTS.map((g) => g.image));
+  assert.equal(uniquePaths.size, 11);
+  assert.ok(
+    CLIENT_GALLERY_RESULTS.every(
+      (g) => g.image.startsWith('/assets/aistudio/') && !g.isPlaceholder && g.visible
+    )
+  );
+
+  // Merge with existing Firestore docs (7 legacy + 1 duplicate of a client image)
+  const legacyOnly = INITIAL_GALLERY.filter((g) => g.isPlaceholder);
+  const merged = mergeGalleryItems(CLIENT_GALLERY_RESULTS, [
+    ...legacyOnly,
+    CLIENT_GALLERY_RESULTS[0],
+  ]);
+
+  assert.equal(merged.length, 11 + legacyOnly.length);
+  const mergedImageSet = new Set(merged.map((g) => g.image));
+  assert.equal(mergedImageSet.size, merged.length);
+
+  assert.ok(filterGalleryByCategory(merged, 'Facial Treatments').length >= 2);
+  assert.equal(filterGalleryByCategory(merged, 'Skin Rejuvenation').length, 3);
+  assert.ok(filterGalleryByCategory(merged, 'Eyelash Lifts').length >= 2);
+  assert.ok(filterGalleryByCategory(merged, 'Brow Treatments').length >= 4);
+  assert.equal(filterGalleryByCategory(merged, 'Before & After Results').length, 10);
+});
+
+test('video gallery includes all 6 uploaded MP4 videos with zero duplicates and strips duplicate URLs', () => {
+  const expectedFiles = [
+    '/assets/aistudio/VID-20261122-WA0019_963082e0.mp4',
+    '/assets/aistudio/VID-20261122-WA0017_e5c21304.mp4',
+    '/assets/aistudio/VID-20261122-WA0015_e161741d.mp4',
+    '/assets/aistudio/VID-20261122-WA0016_cc7c8fb1.mp4',
+    '/assets/aistudio/VID-20261122-WA0020_2758ef03.mp4',
+    '/assets/aistudio/VID-20261122-WA0024_e044b16d.mp4',
+  ];
+
+  assert.equal(CLIENT_GALLERY_VIDEOS.length, 6);
+  const unique = getUniqueGalleryVideos([
+    ...CLIENT_GALLERY_VIDEOS,
+    CLIENT_GALLERY_VIDEOS[0],
+    {
+      ...CLIENT_GALLERY_VIDEOS[1],
+      id: 'duplicate-url-video',
+    },
+  ]);
+
+  assert.equal(unique.length, 6);
+  const actualUrls = unique.map((v) => v.videoUrl);
+  for (const expected of expectedFiles) {
+    assert.ok(actualUrls.includes(expected), `Missing uploaded video ${expected}`);
+  }
+  assert.equal(new Set(actualUrls).size, 6);
+  assert.equal(new Set(unique.map((v) => v.id)).size, 6);
+});
+
+
+
+

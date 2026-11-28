@@ -193,6 +193,45 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["type", "title", "body", "read", "createdAt"]
+    },
+    "QualificationRecord": {
+      "title": "QualificationRecord",
+      "description": "Verified salon qualification and original certificate download URL and file metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "institution": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "categoryLabel": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 600 },
+        "expectedFileName": { "type": "string", "maxLength": 160 },
+        "documentUrl": { "type": "string", "maxLength": 2048 },
+        "documentType": { "type": "string", "enum": ["pdf", "image"] },
+        "uploadedFileName": { "type": "string", "maxLength": 200 },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "mimeType": { "type": "string", "maxLength": 100 },
+        "fileSize": { "type": "number" },
+        "uploadedAt": { "type": "string", "maxLength": 60 },
+        "altText": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "institution", "categoryLabel", "description", "expectedFileName", "documentUrl", "documentType", "altText", "sortOrder", "updatedAt"]
+    },
+    "CertificateFileChunk": {
+      "title": "CertificateFileChunk",
+      "description": "Persistent binary chunk backup for uploaded original certificate PDFs and image scans.",
+      "type": "object",
+      "properties": {
+        "qualificationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "chunkIndex": { "type": "number" },
+        "totalChunks": { "type": "number" },
+        "fileSize": { "type": "number" },
+        "dataBase64": { "type": "string", "minLength": 1, "maxLength": 900000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["qualificationId", "fileName", "mimeType", "chunkIndex", "totalChunks", "fileSize", "dataBase64", "updatedAt"]
     }
   },
   "firestore": {
@@ -239,6 +278,14 @@
     "/notifications/{notificationId}": {
       "schema": { "$ref": "#/entities/AdminNotification" },
       "description": "Private admin notification log; strictly admin-only read/write."
+    },
+    "/qualifications/{qualificationId}": {
+      "schema": { "$ref": "#/entities/QualificationRecord" },
+      "description": "Publicly readable verified salon qualifications and original certificate PDFs/scans; admin writable."
+    },
+    "/certificate_file_chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/CertificateFileChunk" },
+      "description": "Publicly readable persistent binary chunks for uploaded original certificates; admin writable."
     }
   }
 }

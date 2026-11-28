@@ -6,7 +6,7 @@ export type ServiceCategory =
   | 'Waxing'
   | 'Permanent Makeup';
 
-export type AdminServiceCategory =
+export type ServiceGroup =
   | 'Eyelash Extensions'
   | 'Lash Lifts'
   | 'Brow Lamination'
@@ -34,8 +34,8 @@ export interface TreatmentService {
   name: string;
   /** Public pricing category (Lashes, Brows, Facials, Aesthetics, Waxing, Permanent Makeup) */
   category: ServiceCategory;
-  /** Granular 10-category admin classification */
-  serviceGroup: AdminServiceCategory;
+  /** Granular 10-category treatment classification */
+  serviceGroup: ServiceGroup;
   shortDescription: string;
   fullDescription: string;
   benefits: string[];
@@ -56,6 +56,11 @@ export interface TreatmentService {
 
 export type GalleryCategory =
   | 'All'
+  | 'Before & After Results'
+  | 'Facial Treatments'
+  | 'Skin Rejuvenation'
+  | 'Eyelash Lifts'
+  | 'Brow Treatments'
   | 'Lashes'
   | 'Brows'
   | 'Facials & Skin'
@@ -73,6 +78,16 @@ export interface GalleryItem {
   imageAlt: string;
   isPlaceholder: boolean;
   visible: boolean;
+}
+
+export interface GalleryVideoItem {
+  id: string;
+  title: string;
+  category: Exclude<GalleryCategory, 'All'>;
+  caption: string;
+  videoUrl: string;
+  ariaLabel: string;
+  isBeforeAfter?: boolean;
 }
 
 export interface ClientReview {
@@ -97,54 +112,6 @@ export interface ContactEnquiry {
   message: string;
   createdAt: string;
   status: EnquiryStatus;
-}
-
-export type AppointmentStatus =
-  | 'pending'
-  | 'confirmed'
-  | 'completed'
-  | 'cancelled';
-
-export type AppointmentSource = 'manual' | 'external_link' | 'synced_api';
-
-export interface Appointment {
-  id: string;
-  customerId?: string;
-  customerName: string;
-  customerPhone: string;
-  customerEmail?: string;
-  serviceId?: string;
-  serviceName: string;
-  /** YYYY-MM-DD */
-  appointmentDate: string;
-  /** HH:mm */
-  appointmentTime: string;
-  status: AppointmentStatus;
-  source: AppointmentSource;
-  internalNotes: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface Customer {
-  id: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  preferredTreatments: string;
-  notes: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface AdminNotification {
-  id: string;
-  type: 'enquiry' | 'booking' | 'status_change' | 'system';
-  title: string;
-  body: string;
-  read: boolean;
-  relatedId?: string;
-  createdAt: string;
 }
 
 export type BookingIntegrationMode =
@@ -200,6 +167,30 @@ export interface WebsiteContent {
   contactHeading: string;
 }
 
+export interface QualificationRecord {
+  id: string;
+  title: string;
+  institution: string;
+  categoryLabel: string;
+  description: string;
+  expectedFileName: string;
+  /** Download URL to the original uploaded PDF or certificate image scan (empty until uploaded; never Base64) */
+  documentUrl: string;
+  documentType: 'pdf' | 'image';
+  /** Original uploaded file name (e.g. "VTCT-Level-3-Diploma.pdf") */
+  uploadedFileName?: string;
+  /** Firebase Storage object path (e.g. "certificates/qual-vtct-level-3-beauty-therapy/1732668000-VTCT.pdf") */
+  storagePath?: string;
+  /** MIME type of the uploaded file ("application/pdf", "image/jpeg", "image/png", "image/webp") */
+  mimeType?: string;
+  /** Uploaded file size in bytes */
+  fileSize?: number;
+  /** ISO timestamp when the certificate file was uploaded */
+  uploadedAt?: string;
+  altText: string;
+  sortOrder: number;
+}
+
 export type AppRoute =
   | { page: 'home' }
   | { page: 'about' }
@@ -210,5 +201,4 @@ export type AppRoute =
   | { page: 'reviews' }
   | { page: 'contact'; preselectedTreatment?: string }
   | { page: 'privacy-policy' }
-  | { page: 'terms-and-conditions' }
-  | { page: 'admin' };
+  | { page: 'terms-and-conditions' };

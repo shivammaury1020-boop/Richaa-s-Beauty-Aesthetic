@@ -5,15 +5,18 @@ import type { ServiceCategory } from '../types/site';
 import {
   PRICING_CATEGORIES,
   filterServicesByCategory,
+  getActiveTreatwellBookingUrl,
 } from '../utils/siteLogic';
 import { ServiceCard } from '../components/ServiceCard';
+import { TreatwellBookLink } from '../components/TreatwellBookLink';
 
 interface ServicesPageProps {
   initialCategory?: ServiceCategory;
 }
 
 export function ServicesPage({ initialCategory }: ServicesPageProps) {
-  const { services, websiteContent, openBookingModal, navigate } = useSite();
+  const { services, websiteContent, businessConfig, navigate } = useSite();
+  const treatwellBookingUrl = getActiveTreatwellBookingUrl(businessConfig);
   const [selectedCategory, setSelectedCategory] = useState<
     ServiceCategory | 'All'
   >(initialCategory ?? 'All');
@@ -99,14 +102,13 @@ export function ServicesPage({ initialCategory }: ServicesPageProps) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => openBookingModal()}
-              className="inline-flex items-center gap-2 px-6 py-3 text-[13px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors cursor-pointer whitespace-nowrap"
+            <TreatwellBookLink
+              bookingUrl={treatwellBookingUrl}
+              className="inline-flex items-center gap-2 px-6 py-3 text-[13px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-all duration-300 shadow-[0_6px_18px_rgba(197,162,126,0.22)] hover:shadow-[0_10px_24px_rgba(178,142,104,0.3)] hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
             >
               <span>Book Appointment</span>
               <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
-            </button>
+            </TreatwellBookLink>
             <button
               type="button"
               onClick={() => navigate({ page: 'pricing' })}

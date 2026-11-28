@@ -3,6 +3,8 @@ import type {
   ClientReview,
   ContactEnquiry,
   GalleryItem,
+  GalleryVideoItem,
+  QualificationRecord,
   TreatmentService,
   WebsiteContent,
 } from '../types/site';
@@ -30,13 +32,14 @@ export const INITIAL_BUSINESS_CONFIG: BusinessConfig = {
   whatsappCta: 'Chat With Us',
   whatsappPrefill: "Hi Richaa, I'd like to enquire about your beauty treatments.",
   email: 'richaajingar2424@gmail.com',
-  addressConfirmed: false,
-  addressText: 'Studio address awaiting final confirmation from the owner.',
+  addressConfirmed: true,
+  addressText:
+    '150 Watford Road, Croxley Green, Rickmansworth, WD3 3BZ, England, United Kingdom.',
   openingHoursConfirmed: false,
   openingHoursText: 'Opening hours awaiting final confirmation.',
-  bookingUrlConfigured: false,
-  bookingUrl: '',
-  bookingProviderLabel: "Richaa's Existing Booking Platform (URL Pending Confirmation)",
+  bookingUrlConfigured: true,
+  bookingUrl: 'https://trea.tw/GFZVuQsjsSWT9dcBn',
+  bookingProviderLabel: 'Treatwell Online Booking — Beauty By Richaa',
   bookingIntegrationMode: 'external_link',
   allowBookingEmbed: false,
   instagramConfigured: false,
@@ -66,7 +69,7 @@ export const INITIAL_WEBSITE_CONTENT: WebsiteContent = {
   galleryHeading: 'A Glimpse of Our Beauty World',
   reviewsHeading: 'Love From Our Clients',
   pricingHeading: 'Beauty Treatments & Pricing',
-  bookingHeading: 'Your Next Beauty Appointment Starts Here',
+  bookingHeading: 'Book Your Beauty Appointment',
   contactHeading: "We'd Love to Hear From You",
 };
 
@@ -437,7 +440,154 @@ export const INITIAL_SERVICES: TreatmentService[] = [
   },
 ];
 
+export const CLIENT_GALLERY_RESULTS: GalleryItem[] = [
+  {
+    id: 'gal-client-hydrating-facial',
+    title: 'Hydrating Facial Transformation',
+    category: 'Facial Treatments',
+    caption:
+      'Before and after hydrating facial by Richaa Jingar — visibly refined pores with luminous, dewy skin.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0030_a74bceb2.jpg',
+    imageAlt:
+      'Before and after hydrating facial showing refined pores and glowy, dewy skin by Richaa Jingar',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-radiant-facial-glow',
+    title: 'Glass-Skin Facial Glow',
+    category: 'Facial Treatments',
+    caption:
+      'Side-by-side complexion transformation revealing deeply hydrated, radiant skin immediately after treatment.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0027_e081e428.jpg',
+    imageAlt:
+      'Before and after facial treatment showing radiant, deeply hydrated glass-skin finish',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-skin-calming-rejuvenation',
+    title: 'Calming Skin Rejuvenation',
+    category: 'Skin Rejuvenation',
+    caption:
+      'Before and after tailored skin rejuvenation restoring smoother texture and balanced complexion clarity.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0025_01263c8f.jpg',
+    imageAlt:
+      'Before and after skin rejuvenation treatment showing calmer, smoother complexion clarity',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-skin-brightening-renewal',
+    title: 'Brightening Skin Rejuvenation',
+    category: 'Skin Rejuvenation',
+    caption:
+      'Noticeable luminosity, refined pore texture and even skin tone following bespoke aesthetic skin therapy.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0023_41c8b987.jpg',
+    imageAlt:
+      'Side-by-side before and after skin rejuvenation displaying brighter, smoother skin tone',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-dewy-skin-rejuvenation',
+    title: 'Dewy Complexion Rejuvenation',
+    category: 'Skin Rejuvenation',
+    caption:
+      'Restorative skin rejuvenation delivering visibly plump hydration and refreshed natural radiance.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0029_463bd2ac.jpg',
+    imageAlt:
+      'Side-by-side skin rejuvenation comparison highlighting luminous, dewy skin hydration',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-lash-lift-blue-eyes',
+    title: 'Natural Eyelash Lift & Curl',
+    category: 'Eyelash Lifts',
+    caption:
+      'Before and after eyelash lift creating an effortlessly elevated, wide-eyed natural lash curl.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0028_9bba09ff.jpg',
+    imageAlt:
+      'Before and after natural eyelash lift by Beauty By Richaa showing lifted, curled eyelashes',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-lash-lift-tint',
+    title: 'Signature Lash Lift & Tint',
+    category: 'Eyelash Lifts',
+    caption:
+      'Elevated, dark-tinted natural lashes sculpted from the root for low-maintenance daily definition.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0026_f4526dd2.jpg',
+    imageAlt:
+      'Before and after eyelash lift and tint by Beauty By Richaa highlighting dramatic natural lash lift',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-brow-definition-transformation',
+    title: 'Sculpted Brow Enhancement',
+    category: 'Brow Treatments',
+    caption:
+      'Before and after precision brow styling creating symmetrical arch definition and balanced fullness.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0022_01c43591.jpg',
+    imageAlt:
+      'Before and after eyebrow treatment showing sculpted, fuller and symmetrically framed brows',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-brow-mapping-refinement',
+    title: 'Precision Brow Artistry',
+    category: 'Brow Treatments',
+    caption:
+      'Bespoke brow mapping and pigment definition tailored harmoniously to natural facial features.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0021_725ccf14.jpg',
+    imageAlt:
+      'Before and after precision brow artistry showcasing refined shape and even pigment fullness',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-brow-before-after-studio',
+    title: 'Tailored Brow Transformation',
+    category: 'Brow Treatments',
+    caption:
+      'Before and after brow transformation enhancing sparse arches with rich, natural-looking structure.',
+    itemType: 'before_after',
+    image: '/assets/aistudio/IMG-20261122-WA0031_25016421.jpg',
+    imageAlt:
+      'Before and after brow treatment comparison displaying fuller, sharply sculpted arches',
+    isPlaceholder: false,
+    visible: true,
+  },
+  {
+    id: 'gal-client-brow-result-portrait',
+    title: 'Bespoke Powder Brow Result',
+    category: 'Brow Treatments',
+    caption:
+      'Close-up finished brow treatment result showcasing soft shaded definition and balanced symmetry.',
+    itemType: 'standard',
+    image: '/assets/aistudio/IMG-20261122-WA0014_86463900.jpg',
+    imageAlt:
+      'Close-up finished powder brow treatment result showing natural shaded eyebrow symmetry',
+    isPlaceholder: false,
+    visible: true,
+  },
+];
+
 export const INITIAL_GALLERY: GalleryItem[] = [
+  ...CLIENT_GALLERY_RESULTS,
   {
     id: 'gal-1',
     title: 'The Treatment Suite',
@@ -517,6 +667,174 @@ export const INITIAL_GALLERY: GalleryItem[] = [
   },
 ];
 
+/**
+ * Genuine uploaded treatment videos for Beauty By Richaa Video Gallery.
+ * Original MP4 files are preserved at native aspect ratio without cropping.
+ */
+export const CLIENT_GALLERY_VIDEOS: GalleryVideoItem[] = [
+  {
+    id: 'vid-natural-lash-lift-reveal',
+    title: 'Natural Lash Lift Reveal',
+    category: 'Eyelash Lifts',
+    caption:
+      'Real-time client reveal showcasing an effortless, wide-eyed natural lash lift straight from the treatment bed.',
+    videoUrl: '/assets/aistudio/VID-20261122-WA0019_963082e0.mp4',
+    ariaLabel: 'Play Natural Lash Lift Reveal video',
+  },
+  {
+    id: 'vid-lip-blush-brow-artistry',
+    title: 'Lip Blush & Brow Artistry',
+    category: 'Permanent Makeup',
+    caption:
+      'Freshly completed soft lip blush pigment paired with sculpted brows and lifted lashes for balanced radiance.',
+    videoUrl: '/assets/aistudio/VID-20261122-WA0017_e5c21304.mp4',
+    ariaLabel: 'Play Lip Blush and Brow Artistry video',
+  },
+  {
+    id: 'vid-signature-lash-lift-closeup',
+    title: 'Signature Lash Lift & Tint Close-Up',
+    category: 'Eyelash Lifts',
+    caption:
+      'Up-close finish highlighting root-to-tip elevation, seamless separation and glossy dark lash tint definition.',
+    videoUrl: '/assets/aistudio/VID-20261122-WA0015_e161741d.mp4',
+    ariaLabel: 'Play Signature Lash Lift and Tint Close-Up video',
+  },
+  {
+    id: 'vid-lash-lift-before-after-reel',
+    title: 'Lash Lift Before & After Reel',
+    category: 'Before & After Results',
+    caption:
+      'Studio before-and-after transformation illustrating how a bespoke lash lift opens and frames the eyes naturally.',
+    videoUrl: '/assets/aistudio/VID-20261122-WA0016_cc7c8fb1.mp4',
+    ariaLabel: 'Play Lash Lift Before and After Reel video',
+    isBeforeAfter: true,
+  },
+  {
+    id: 'vid-brow-lamination-before-after-reel',
+    title: 'Brow Lamination Before & After Reel',
+    category: 'Brow Treatments',
+    caption:
+      'Before-and-after brow lamination reel creating fuller, softly brushed-up arches tailored to natural symmetry.',
+    videoUrl: '/assets/aistudio/VID-20261122-WA0020_2758ef03.mp4',
+    ariaLabel: 'Play Brow Lamination Before and After Reel video',
+    isBeforeAfter: true,
+  },
+  {
+    id: 'vid-lifted-lashes-studio-result',
+    title: 'Lifted Lashes Studio Result',
+    category: 'Eyelash Lifts',
+    caption:
+      'Finished studio treatment clip capturing soft, curled natural lashes with long-lasting everyday elegance.',
+    videoUrl: '/assets/aistudio/VID-20261122-WA0024_e044b16d.mp4',
+    ariaLabel: 'Play Lifted Lashes Studio Result video',
+  },
+];
+
 /** Strictly empty by default: never fabricate client reviews or testimonials. */
 export const INITIAL_REVIEWS: ClientReview[] = [];
 export const INITIAL_ENQUIRIES: ContactEnquiry[] = [];
+
+/**
+ * Verified salon qualifications & certifications.
+ * Never use AI-generated or fabricated replacement certificate images;
+ * original certificate PDFs/scans are displayed once uploaded.
+ */
+export const INITIAL_QUALIFICATIONS: QualificationRecord[] = [
+  {
+    id: 'qual-vtct-level-3',
+    title: 'VTCT Level 3 Diploma in Beauty Therapy Studies',
+    institution: 'VTCT (Vocational Training Charitable Trust)',
+    categoryLabel: 'Beauty Therapy Diploma',
+    description:
+      'Advanced professional qualification covering comprehensive beauty therapy protocols, facial skincare, anatomy, physiology and salon hygiene standards.',
+    expectedFileName: 'VTCT-Level-3-Diploma-in-Beauty-Therapy-Studies.pdf',
+    documentUrl:
+      '/api/storage/certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+    documentType: 'image',
+    uploadedFileName:
+      'VTCT Level 3 Diploma in Beauty Therapy Studies_page-0001.jpg',
+    storagePath:
+      'certificates/qual-vtct-level-3/1795747656675-VTCT_Level_3_Diploma_in_Beauty_Therapy_Studies_page-0001.jpg',
+    mimeType: 'image/jpeg',
+    fileSize: 92490,
+    uploadedAt: '2026-11-27T02:47:36.890Z',
+    altText:
+      'Original certificate for VTCT Level 3 Diploma in Beauty Therapy Studies awarded to Richaa',
+    sortOrder: 1,
+  },
+  {
+    id: 'qual-house-botulinum-toxin',
+    title: 'Foundation Botulinum Toxin',
+    institution: 'HOuSE',
+    categoryLabel: 'Aesthetic Foundation Training',
+    description:
+      'Foundation aesthetic qualification in Botulinum Toxin clinical theory, facial anatomy assessment, safe consultation practice and treatment protocols.',
+    expectedFileName: 'Foundation-Botulinum-Toxin-HOuSE.pdf',
+    documentUrl: '',
+    documentType: 'pdf',
+    altText:
+      'Original certificate for Foundation Botulinum Toxin issued by HOuSE',
+    sortOrder: 2,
+  },
+  {
+    id: 'qual-principle-eyebrow-lamination',
+    title: 'Eyebrow Lamination Diploma',
+    institution: 'Essex Hair & Beauty Academy / Principle',
+    categoryLabel: 'Brow Artistry & Styling',
+    description:
+      'Specialist diploma in professional eyebrow lamination, hair restructuring, brow mapping symmetry, tint pairing and conditioning aftercare.',
+    expectedFileName:
+      'Eyebrow-Lamination-Diploma-Essex-Hair-Beauty-Academy-Principle.pdf',
+    documentUrl: '',
+    documentType: 'pdf',
+    altText:
+      'Original certificate for Eyebrow Lamination Diploma issued by Essex Hair & Beauty Academy / Principle',
+    sortOrder: 3,
+  },
+  {
+    id: 'qual-essex-lash-lifting-tinting',
+    title: 'Eyelash Lifting & Tinting Diploma',
+    institution: 'Essex Hair & Beauty Academy',
+    categoryLabel: 'Natural Lash Enhancement',
+    description:
+      'Accredited diploma in natural eyelash lifting and custom lash tinting techniques, shield selection, patch testing and eye-area safety.',
+    expectedFileName:
+      'Eyelash-Lifting-and-Tinting-Diploma-Essex-Hair-Beauty-Academy.pdf',
+    documentUrl: '',
+    documentType: 'pdf',
+    altText:
+      'Original certificate for Eyelash Lifting & Tinting Diploma issued by Essex Hair & Beauty Academy',
+    sortOrder: 4,
+  },
+  {
+    id: 'qual-orane-pgd-cosmetology',
+    title: 'Post Graduate Diploma in Cosmetology',
+    institution: 'ORANE International',
+    categoryLabel: 'Post Graduate Cosmetology',
+    description:
+      'Post-graduate cosmetology qualification encompassing advanced skin aesthetics, bespoke facial therapies, client consultation and beauty science.',
+    expectedFileName:
+      'Post-Graduate-Diploma-in-Cosmetology-ORANE-International.pdf',
+    documentUrl: '',
+    documentType: 'pdf',
+    altText:
+      'Original certificate for Post Graduate Diploma in Cosmetology issued by ORANE International',
+    sortOrder: 5,
+  },
+  {
+    id: 'qual-harley-propen2-microneedling',
+    title: 'Harley Street ProPen 2 Micro-Needling Course',
+    institution: 'The Harley Laser Specialists',
+    categoryLabel: 'Advanced Skin Rejuvenation',
+    description:
+      'Specialist Harley Street training in ProPen 2 micro-needling collagen induction therapy, sterile technique, depth control and skin recovery protocols.',
+    expectedFileName:
+      'Harley-Street-ProPen-2-Micro-Needling-Course-The-Harley-Laser-Specialists.pdf',
+    documentUrl: '',
+    documentType: 'pdf',
+    altText:
+      'Original certificate for Harley Street ProPen 2 Micro-Needling Course issued by The Harley Laser Specialists',
+    sortOrder: 6,
+  },
+];
+

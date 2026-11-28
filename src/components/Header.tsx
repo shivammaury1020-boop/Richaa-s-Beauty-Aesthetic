@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ExternalLink, Menu, X } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import type { AppRoute } from '../types/site';
-import { routeToPath } from '../utils/siteLogic';
+import {
+  getActiveTreatwellBookingUrl,
+  routeToPath,
+} from '../utils/siteLogic';
 import { BrandMark } from './BrandMark';
+import { TreatwellBookLink } from './TreatwellBookLink';
 
 interface NavLinkItem {
   label: string;
@@ -26,8 +30,9 @@ const NAV_ITEMS: NavLinkItem[] = [
 ];
 
 export function Header() {
-  const { route, navigate, openBookingModal, businessConfig } = useSite();
+  const { route, navigate, businessConfig } = useSite();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const treatwellBookingUrl = getActiveTreatwellBookingUrl(businessConfig);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -48,11 +53,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8D5CA]/80">
-      <div className="max-w-[1280px] mx-auto px-3.5 sm:px-6 lg:px-10 h-[68px] sm:h-[82px] flex items-center justify-between gap-2 sm:gap-6">
+      <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-10 h-[68px] sm:h-[82px] flex items-center justify-between gap-2 sm:gap-6">
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, { page: 'home' })}
-          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A27E] rounded-sm shrink-0"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5A27E] rounded-sm min-w-0 shrink"
           aria-label={`${businessConfig.brandName} Home`}
         >
           <BrandMark compact logoUrl={businessConfig.logoUrl} />
@@ -87,22 +92,23 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => openBookingModal()}
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-[13px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#C5A27E]"
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <TreatwellBookLink
+            bookingUrl={treatwellBookingUrl}
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-[13px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] shadow-xs hover:shadow-sm transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#C5A27E]"
           >
-            Book Appointment
-          </button>
+            <span>Book Appointment</span>
+            <ExternalLink className="w-3.5 h-3.5 opacity-90" strokeWidth={1.6} />
+          </TreatwellBookLink>
 
-          <button
-            type="button"
-            onClick={() => openBookingModal()}
-            className="sm:hidden inline-flex items-center justify-center px-3 py-2 text-[11px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          <TreatwellBookLink
+            bookingUrl={treatwellBookingUrl}
+            loadingLabel="Opening..."
+            aria-label="Book Appointment on Treatwell"
+            className="sm:hidden inline-flex items-center justify-center gap-1 px-2.5 py-2 text-[11px] font-medium tracking-[0.01em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Book
-          </button>
+            Book Now
+          </TreatwellBookLink>
 
           <button
             type="button"
@@ -110,7 +116,7 @@ export function Header() {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-[4px] border border-[#E8D5CA] text-[#382D28] hover:bg-[#F8F3EE] transition-colors cursor-pointer shrink-0"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-[4px] border border-[#E8D5CA] text-[#382D28] hover:bg-[#F8F3EE] transition-colors cursor-pointer shrink-0"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" strokeWidth={1.6} />
@@ -151,16 +157,14 @@ export function Header() {
             );
           })}
           <div className="pt-5">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                openBookingModal();
-              }}
-              className="w-full py-3.5 px-5 text-center text-[14px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors cursor-pointer"
+            <TreatwellBookLink
+              bookingUrl={treatwellBookingUrl}
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 text-center text-[14px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors cursor-pointer"
             >
-              Book Appointment
-            </button>
+              <span>Book Appointment</span>
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} />
+            </TreatwellBookLink>
           </div>
         </nav>
       </div>

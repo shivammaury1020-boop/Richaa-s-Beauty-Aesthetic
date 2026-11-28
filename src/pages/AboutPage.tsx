@@ -10,6 +10,9 @@ import { useSite } from '../context/SiteContext';
 import { BRAND_IMAGES } from '../data/initialData';
 import { BotanicalMarginAccent } from '../components/BrandMark';
 import { LuxuryImage } from '../components/LuxuryImage';
+import { QualificationsSection } from '../components/QualificationsSection';
+import { TreatwellBookLink } from '../components/TreatwellBookLink';
+import { getActiveTreatwellBookingUrl } from '../utils/siteLogic';
 
 const PHILOSOPHY_PILLARS = [
   {
@@ -35,8 +38,8 @@ const PHILOSOPHY_PILLARS = [
 ];
 
 export function AboutPage() {
-  const { navigate, websiteContent, businessConfig, openBookingModal } =
-    useSite();
+  const { navigate, websiteContent, businessConfig } = useSite();
+  const treatwellBookingUrl = getActiveTreatwellBookingUrl(businessConfig);
 
   return (
     <div className="bg-[#F8F3EE]">
@@ -89,25 +92,25 @@ export function AboutPage() {
 
             <div className="p-6 bg-[#FFFFFF] border border-[#E8D5CA] rounded-[10px]">
               <p className="text-[12px] tracking-[0.16em] uppercase text-[#A58A78] font-medium">
-                Verified Profile Note
+                Verified Qualifications &amp; Credentials
               </p>
               <p className="mt-2 text-[14px] leading-relaxed text-[#5A4A42]">
-                Additional biography notes, verified qualifications and studio
-                photographs will be published here directly upon confirmation
-                from Richaa. We never publish unverified accreditations or
-                invented credentials.
+                Richaa holds six verified qualifications across beauty therapy,
+                aesthetic procedures, lash and brow artistry, cosmetology and
+                clinical micro-needling. Explore all six accredited diplomas and
+                issuing academies in the Qualifications &amp; Certifications
+                showcase below.
               </p>
             </div>
 
             <div className="pt-2 flex flex-wrap gap-3.5">
-              <button
-                type="button"
-                onClick={() => openBookingModal()}
-                className="inline-flex items-center gap-2 px-7 py-3.5 text-[14px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors cursor-pointer"
+              <TreatwellBookLink
+                bookingUrl={treatwellBookingUrl}
+                className="inline-flex items-center gap-2 px-7 py-3.5 text-[14px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-all duration-300 shadow-[0_6px_18px_rgba(197,162,126,0.22)] hover:shadow-[0_10px_24px_rgba(178,142,104,0.3)] hover:-translate-y-0.5 cursor-pointer"
               >
                 <span>Book Appointment</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
-              </button>
+              </TreatwellBookLink>
               <button
                 type="button"
                 onClick={() => navigate({ page: 'services' })}
@@ -119,6 +122,9 @@ export function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* Verified Qualifications & Certifications Section */}
+      <QualificationsSection compactHeader />
 
       {/* Philosophy Grid */}
       <section className="bg-[#FFFFFF] border-t border-[#E8D5CA] py-16 sm:py-20">

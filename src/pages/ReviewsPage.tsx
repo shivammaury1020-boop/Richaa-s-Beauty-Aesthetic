@@ -1,11 +1,15 @@
 import React, { useMemo } from 'react';
 import { ExternalLink, MessageCircle, ShieldCheck, Star } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
-import { buildWhatsAppUrl } from '../utils/siteLogic';
+import {
+  buildWhatsAppUrl,
+  getActiveTreatwellBookingUrl,
+} from '../utils/siteLogic';
+import { TreatwellBookLink } from '../components/TreatwellBookLink';
 
 export function ReviewsPage() {
-  const { reviews, websiteContent, businessConfig, openBookingModal } =
-    useSite();
+  const { reviews, websiteContent, businessConfig } = useSite();
+  const treatwellBookingUrl = getActiveTreatwellBookingUrl(businessConfig);
 
   const publishedReviews = useMemo(
     () => reviews.filter((r) => r.published),
@@ -101,13 +105,12 @@ export function ReviewsPage() {
                   <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} />
                 </a>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => openBookingModal()}
-                  className="px-7 py-3 text-[13px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors cursor-pointer"
+                <TreatwellBookLink
+                  bookingUrl={treatwellBookingUrl}
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3 text-[13px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-all duration-300 shadow-[0_6px_18px_rgba(197,162,126,0.22)] hover:shadow-[0_10px_24px_rgba(178,142,104,0.3)] hover:-translate-y-0.5 cursor-pointer"
                 >
                   Book Your Visit
-                </button>
+                </TreatwellBookLink>
               )}
               <a
                 href={whatsAppUrl}

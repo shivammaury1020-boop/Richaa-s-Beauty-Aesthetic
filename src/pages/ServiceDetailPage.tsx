@@ -6,18 +6,27 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
-import { buildWhatsAppUrl, formatServicePrice } from '../utils/siteLogic';
+import {
+  buildWhatsAppUrl,
+  formatServicePrice,
+  getActiveTreatwellBookingUrl,
+} from '../utils/siteLogic';
 import { LuxuryImage } from '../components/LuxuryImage';
 import { ServiceCard } from '../components/ServiceCard';
 import { ServiceIcon } from '../components/ServiceIcon';
+import {
+  TreatwellBookLink,
+  TreatwellFallbackNotice,
+} from '../components/TreatwellBookLink';
 
 interface ServiceDetailPageProps {
   slug: string;
 }
 
 export function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
-  const { services, navigate, openBookingModal, businessConfig } = useSite();
+  const { services, navigate, businessConfig } = useSite();
   const service = services.find((s) => s.slug === slug && s.active);
+  const treatwellBookingUrl = getActiveTreatwellBookingUrl(businessConfig);
 
   if (!service) {
     return (
@@ -71,12 +80,14 @@ export function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-6">
-            <div className="rounded-[12px] overflow-hidden border border-[#E8D5CA] aspect-[4/3] shadow-[0_14px_36px_rgba(56,45,40,0.07)]">
+            <div className="rounded-[12px] border border-[#E8D5CA] bg-[#F2E8DF] shadow-[0_14px_36px_rgba(56,45,40,0.07)]">
               <LuxuryImage
+                key={service.id}
                 src={service.image}
                 alt={service.imageAlt}
-                containerClassName="w-full h-full"
-                className="w-full h-full object-cover"
+                containerClassName="w-full rounded-[12px] bg-[#F2E8DF]"
+                className="treatment-detail-image"
+                noOverflowHidden
                 priority
               />
             </div>
@@ -133,14 +144,13 @@ export function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
-                <button
-                  type="button"
-                  onClick={() => openBookingModal(service.name)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[14px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors cursor-pointer whitespace-nowrap"
+                <TreatwellBookLink
+                  bookingUrl={treatwellBookingUrl}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[14px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-all duration-300 shadow-[0_6px_18px_rgba(197,162,126,0.22)] hover:shadow-[0_10px_24px_rgba(178,142,104,0.3)] hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
                 >
                   <Calendar className="w-4 h-4" strokeWidth={1.6} />
-                  <span>Book Appointment</span>
-                </button>
+                  <span>Book Now</span>
+                </TreatwellBookLink>
                 <a
                   href={whatsAppUrl}
                   target="_blank"
@@ -151,6 +161,10 @@ export function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
                   <span>Enquire on WhatsApp</span>
                 </a>
               </div>
+              <TreatwellFallbackNotice
+                bookingUrl={treatwellBookingUrl}
+                align="left"
+              />
             </div>
           </div>
         </div>

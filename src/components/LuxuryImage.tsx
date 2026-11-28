@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BotanicalEmblem } from './BrandMark';
 
 interface LuxuryImageProps {
@@ -8,6 +8,7 @@ interface LuxuryImageProps {
   containerClassName?: string;
   priority?: boolean;
   placeholderCaption?: string;
+  noOverflowHidden?: boolean;
 }
 
 export function LuxuryImage({
@@ -17,23 +18,44 @@ export function LuxuryImage({
   containerClassName = '',
   priority = false,
   placeholderCaption,
+  noOverflowHidden = false,
 }: LuxuryImageProps) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete) {
+      if (img.naturalWidth > 0) {
+        setFailed(false);
+        setLoaded(true);
+      } else {
+        setFailed(true);
+        setLoaded(false);
+      }
+      return;
+    }
+    setFailed(false);
+    setLoaded(false);
+  }, [src]);
+
   return (
     <div
-      className={`relative overflow-hidden bg-[#EFE6DC] ${containerClassName}`}
+      className={`relative ${
+        noOverflowHidden ? '' : 'overflow-hidden'
+      } bg-[#EFE6DC] ${containerClassName}`}
     >
       {!failed ? (
         <>
           {!loaded && (
             <div
-              className="absolute inset-0 bg-gradient-to-br from-[#F2E8DF] via-[#EFE3D7] to-[#E8D5CA] animate-pulse"
+              className="absolute inset-0 rounded-[inherit] bg-gradient-to-br from-[#F2E8DF] via-[#EFE3D7] to-[#E8D5CA] animate-pulse"
               aria-hidden="true"
             />
           )}
           <img
+            ref={imgRef}
             src={src}
             alt={alt}
             loading={priority ? 'eager' : 'lazy'}

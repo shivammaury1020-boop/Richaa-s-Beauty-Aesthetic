@@ -21,7 +21,7 @@ export class ErrorBoundary extends React.Component<
         const parsed = JSON.parse(error.message) as { error?: string };
         if (parsed.error && parsed.error.toLowerCase().includes('permission')) {
           friendly =
-            'You do not have permission to access or update this salon record. Please sign in with an authorised administrator account.';
+            'We could not access that salon information right now. Please refresh the page or return to the homepage.';
         } else if (parsed.error) {
           friendly = parsed.error;
         }

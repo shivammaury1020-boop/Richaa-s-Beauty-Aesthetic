@@ -1,15 +1,23 @@
 import React from 'react';
 import {
   Clock,
+  ExternalLink,
   Instagram,
   Mail,
   MapPin,
   MessageCircle,
+  Navigation,
   Phone,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { buildWhatsAppUrl } from '../utils/siteLogic';
 import { ContactForm } from '../components/ContactForm';
+import {
+  LocationFindUsSection,
+  OFFICIAL_ADDRESS_LINES,
+  OFFICIAL_BUSINESS_NAME,
+  OFFICIAL_GOOGLE_MAPS_URL,
+} from '../components/LocationFindUsSection';
 
 interface ContactPageProps {
   preselectedTreatment?: string;
@@ -136,30 +144,37 @@ export function ContactPage({ preselectedTreatment }: ContactPageProps) {
               </div>
             </div>
 
-            {/* Location & Google Maps Confirmation Placeholder */}
+            {/* Official Location Summary Card */}
             <div className="bg-[#FFFFFF] border border-[#E8D5CA] rounded-[12px] p-6 sm:p-7 space-y-4">
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-[#C5A27E] mt-0.5 shrink-0" strokeWidth={1.6} />
                 <div>
-                  <h3 className="font-serif text-[23px] text-[#382D28]">
-                    Studio Location
-                  </h3>
-                  <p className="mt-1 text-[14px] text-[#5A4A42] leading-relaxed">
-                    {businessConfig.addressText}
+                  <p className="text-[11px] tracking-[0.18em] uppercase text-[#C5A27E] font-semibold">
+                    {OFFICIAL_BUSINESS_NAME}
                   </p>
+                  <h3 className="font-serif text-[23px] text-[#382D28]">
+                    Official Business Address
+                  </h3>
+                  <address className="not-italic mt-1.5 text-[14px] text-[#5A4A42] leading-relaxed">
+                    {OFFICIAL_ADDRESS_LINES.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </address>
                 </div>
               </div>
 
-              <div className="rounded-[8px] border border-dashed border-[#C5A27E]/70 bg-[#F2E8DF]/60 p-6 text-center">
-                <p className="text-[12px] tracking-[0.16em] uppercase text-[#A58A78] font-medium">
-                  Google Maps Integration Ready
-                </p>
-                <p className="mt-1.5 text-[13px] text-[#5A4A42] leading-relaxed">
-                  {businessConfig.addressConfirmed
-                    ? `Verified Studio Address: ${businessConfig.addressText}`
-                    : 'Interactive directions and Google Maps will activate immediately once Richaa confirms the final studio address.'}
-                </p>
-              </div>
+              <a
+                href={OFFICIAL_GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-[13px] font-medium tracking-[0.05em] uppercase text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[6px] transition-colors"
+              >
+                <Navigation className="w-4 h-4" strokeWidth={1.7} />
+                <span>Get Directions</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 
@@ -169,6 +184,9 @@ export function ContactPage({ preselectedTreatment }: ContactPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Full Interactive Google Maps Location & Find Us Section */}
+      <LocationFindUsSection compactTopPadding />
     </div>
   );
 }

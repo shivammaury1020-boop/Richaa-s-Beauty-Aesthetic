@@ -1,17 +1,22 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import type { TreatmentService } from '../types/site';
-import { routeToPath } from '../utils/siteLogic';
+import {
+  getActiveTreatwellBookingUrl,
+  routeToPath,
+} from '../utils/siteLogic';
 import { LuxuryImage } from './LuxuryImage';
 import { ServiceIcon } from './ServiceIcon';
+import { TreatwellBookLink } from './TreatwellBookLink';
 
 interface ServiceCardProps {
   service: TreatmentService;
 }
 
 export function ServiceCard({ service }: ServiceCardProps) {
-  const { navigate, openBookingModal } = useSite();
+  const { navigate, businessConfig } = useSite();
+  const treatwellBookingUrl = getActiveTreatwellBookingUrl(businessConfig);
 
   return (
     <article className="group flex flex-col bg-[#F2E8DF]/75 border border-[#E8D5CA] rounded-[12px] overflow-hidden transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(56,45,40,0.07)]">
@@ -74,13 +79,15 @@ export function ServiceCard({ service }: ServiceCardProps) {
             <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.6} />
           </button>
 
-          <button
-            type="button"
-            onClick={() => openBookingModal(service.name)}
-            className="px-4 py-2 text-[12px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          <TreatwellBookLink
+            bookingUrl={treatwellBookingUrl}
+            loadingLabel="Opening..."
+            aria-label={`Book ${service.name} on Treatwell`}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-[12px] font-medium tracking-[0.03em] text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] shadow-xs hover:shadow-sm transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Book Now
-          </button>
+            <span>Book Now</span>
+            <ExternalLink className="w-3 h-3 opacity-90" strokeWidth={1.6} />
+          </TreatwellBookLink>
         </div>
       </div>
     </article>

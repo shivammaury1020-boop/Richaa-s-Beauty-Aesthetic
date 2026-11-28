@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   Calendar,
   ExternalLink,
@@ -7,16 +7,18 @@ import {
   X,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
-import { buildWhatsAppUrl, resolveBookingDestination } from '../utils/siteLogic';
+import { buildWhatsAppUrl, getActiveTreatwellBookingUrl } from '../utils/siteLogic';
 import { BotanicalEmblem } from './BrandMark';
+import {
+  TreatwellBookLink,
+  TreatwellFallbackNotice,
+} from './TreatwellBookLink';
 
 export function BookingModal() {
   const { bookingModal, closeBookingModal, businessConfig, navigate } = useSite();
-  const [showEmbed, setShowEmbed] = useState(false);
 
   useEffect(() => {
     if (!bookingModal.open) {
-      setShowEmbed(false);
       return;
     }
     const onKeyDown = (e: KeyboardEvent) => {
@@ -28,7 +30,7 @@ export function BookingModal() {
 
   if (!bookingModal.open) return null;
 
-  const destination = resolveBookingDestination(businessConfig);
+  const treatwellBookingUrl = getActiveTreatwellBookingUrl(businessConfig);
   const whatsAppUrl = buildWhatsAppUrl(
     businessConfig.whatsappDigits,
     businessConfig.whatsappPrefill,
@@ -73,67 +75,27 @@ export function BookingModal() {
         </div>
 
         <div className="p-6 sm:p-8 space-y-6">
-          {destination.isConfigured && destination.url ? (
-            <>
-              <p className="text-[14px] leading-relaxed text-[#5A4A42]">
-                Appointments for{' '}
-                <strong className="font-medium text-[#382D28]">
-                  {businessConfig.brandName}
-                </strong>{' '}
-                are scheduled directly through our live booking platform so you
-                can view real-time availability.
-              </p>
+          <p className="text-[14px] leading-relaxed text-[#5A4A42]">
+            Appointments for{' '}
+            <strong className="font-medium text-[#382D28]">
+              {businessConfig.brandName}
+            </strong>{' '}
+            are booked directly through our official Treatwell page in a new
+            browser tab so you can view real-time availability on mobile and
+            desktop.
+          </p>
 
-              {businessConfig.allowBookingEmbed && showEmbed ? (
-                <div className="rounded-[8px] overflow-hidden border border-[#E8D5CA] bg-white">
-                  <iframe
-                    src={destination.url}
-                    title="Online Appointment Booking Widget"
-                    className="w-full h-[380px] border-0"
-                  />
-                </div>
-              ) : null}
-
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href={destination.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[14px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors whitespace-nowrap"
-                >
-                  <Calendar className="w-4 h-4" strokeWidth={1.6} />
-                  <span>Open Booking Platform</span>
-                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} />
-                </a>
-
-                {businessConfig.allowBookingEmbed && (
-                  <button
-                    type="button"
-                    onClick={() => setShowEmbed((prev) => !prev)}
-                    className="px-5 py-3.5 text-[13px] font-medium text-[#382D28] bg-[#FFFFFF] border border-[#E8D5CA] hover:bg-[#F2E8DF] rounded-[4px] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    {showEmbed ? 'Hide Embedded View' : 'Load Embedded Widget'}
-                  </button>
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="bg-[#FFFFFF] border border-[#E8D5CA] rounded-[8px] p-5 sm:p-6 space-y-3">
-              <div className="flex items-center gap-2 text-[12px] tracking-[0.12em] uppercase text-[#A58A78] font-medium">
-                <Calendar className="w-4 h-4 text-[#C5A27E]" strokeWidth={1.6} />
-                <span>Existing Booking System Integration Ready</span>
-              </div>
-              <p className="text-[14px] leading-relaxed text-[#5A4A42]">
-                All booking buttons across this website connect directly to
-                Richaa&apos;s existing online booking system. The live booking
-                URL is currently awaiting owner confirmation.
-              </p>
-              <p className="text-[13px] text-[#A58A78]">
-                In the meantime, you can request your preferred treatment time
-                directly via WhatsApp, telephone, or our enquiry form below.
-              </p>
-            </div>
-          )}
+          <div className="space-y-3">
+            <TreatwellBookLink
+              bookingUrl={treatwellBookingUrl}
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[14px] font-medium text-white bg-[#C5A27E] hover:bg-[#B28E68] rounded-[4px] transition-colors whitespace-nowrap"
+            >
+              <Calendar className="w-4 h-4" strokeWidth={1.6} />
+              <span>Book Directly on Treatwell</span>
+              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} />
+            </TreatwellBookLink>
+            <TreatwellFallbackNotice bookingUrl={treatwellBookingUrl} />
+          </div>
 
           <div className="space-y-3">
             <p className="text-[12px] tracking-[0.14em] uppercase text-[#A58A78]">

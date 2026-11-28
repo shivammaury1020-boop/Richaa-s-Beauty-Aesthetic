@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true && (
+          request.auth.token.email == 'shivammaury1020@gmail.com' ||
+          request.auth.token.email == 'richaajingar2424@gmail.com' ||
+          firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidCertificateFile() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 15 * 1024 * 1024 &&
+        (
+          request.resource.contentType == 'application/pdf' ||
+          request.resource.contentType == 'image/jpeg' ||
+          request.resource.contentType == 'image/png' ||
+          request.resource.contentType == 'image/webp'
+        );
+    }
+
+    function isValidSalonImageFile() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 10 * 1024 * 1024 &&
+        (
+          request.resource.contentType == 'image/jpeg' ||
+          request.resource.contentType == 'image/png' ||
+          request.resource.contentType == 'image/webp'
+        );
+    }
+
+    // Verified Salon Qualifications & Certificates: public read, strictly admin-only upload & delete
+    match /certificates/{qualificationId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isVerifiedAdmin() && isValidCertificateFile();
+      allow delete: if isVerifiedAdmin();
+    }
+
+    match /salon/certificates/{fileName} {
+      allow read: if true;
+      allow create, update: if isVerifiedAdmin() && isValidCertificateFile();
+      allow delete: if isVerifiedAdmin();
+    }
+
+    // Public salon media (services, gallery, branding): public read, admin-only write & delete
+    match /salon/{folder}/{fileName} {
+      allow read: if true;
+      allow create, update: if isVerifiedAdmin() && isValidSalonImageFile();
+      allow delete: if isVerifiedAdmin();
+    }
+
+    // Default deny for all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
